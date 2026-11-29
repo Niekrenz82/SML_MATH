@@ -218,3 +218,80 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# LaTeX build artifacts (keep .tex sources and final PDFs)
+## Core
+*.aux
+*.lof
+*.lot
+*.fls
+*.out
+*.toc
+*.fmt
+*.fot
+*.cb
+*.cb2
+.*.lb
+## Intermediate outputs
+*.dvi
+*.xdv
+*-converted-to.*
+## Bibliography (bibtex / biber)
+*.bbl
+*.bbx
+*.bcf
+*.blg
+*-blx.aux
+*-blx.bib
+*.run.xml
+## Build tools (latexmk, rubber, tectonic, LaTeX Workshop)
+*.fdb_latexmk
+*.synctex
+*.synctex(busy)
+*.synctex.gz
+*.synctex.gz(busy)
+*.pdfsync
+*.rubbercache
+rubber.cache
+latex.out/
+## Common packages
+*.nav
+*.snm
+*.vrb
+*.idx
+*.ilg
+*.ind
+*.glo
+*.gls
+*.glg
+*.acn
+*.acr
+*.alg
+*.ist
+*.loa
+*.lol
+*.xmpi
+*.thm
+*.listing
+*.pyg
+_minted*/
+*.auxlock
+*.figlist
+*.makefile
+*.ptc
+*.mtc
+*.mtc[0-9]*
+*.maf
+*.tdo
+*.upa
+*.upb
+*.nlo
+*.nls
+*.nlg
+svg-inkscape/
+pythontex-files-*/
+*.pytxcode
+## Editor backups
+*.bak
+*.sav
+*~

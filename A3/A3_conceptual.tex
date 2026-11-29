@@ -1,0 +1,323 @@
+% !TEX program = pdflatex
+% !TEX TS-program = pdflatex
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------------------
+% Encoding, language and typography
+% ---------------------------------------------------------------------------
+\usepackage[T1]{fontenc}        % proper 8-bit font encoding
+\usepackage{lmodern}            % scalable Latin Modern fonts
+\usepackage[english]{babel}     % language rules (also used by spell checkers)
+\usepackage{csquotes}           % correct quotation marks: \enquote{...}
+\usepackage{microtype}          % better justification and spacing
+\usepackage{setspace}           % line spacing control
+\setstretch{1.1}
+
+% ---------------------------------------------------------------------------
+% Page layout and headers
+% ---------------------------------------------------------------------------
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Assignment 3}
+\fancyfoot[C]{\thepage\ of 5}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+
+% ---------------------------------------------------------------------------
+% Mathematics
+% ---------------------------------------------------------------------------
+\usepackage{amsmath}            % core math environments
+\usepackage{amssymb}            % extra symbols (\mathbb, \nexists, ...)
+\usepackage{amsfonts}
+\usepackage{mathtools}          % fixes and extensions to amsmath
+\usepackage{bm}                 % bold math symbols: \bm{\beta}
+\usepackage{dsfont}             % indicator function \mathds{1}
+
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\Bias}{Bias}
+\DeclareMathOperator{\argmin}{arg\,min}
+\DeclareMathOperator{\argmax}{arg\,max}
+\DeclareMathOperator{\sign}{sign}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\bX}{\bm{X}}
+\newcommand{\by}{\bm{y}}
+\newcommand{\bbeta}{\bm{\beta}}
+\newcommand{\bhbeta}{\hat{\bm{\beta}}}
+
+% ---------------------------------------------------------------------------
+% Figures, tables, lists
+% ---------------------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{booktabs}           % professional tables
+\usepackage{enumitem}           % customizable lists
+
+% True/False answer labels
+\newcommand{\True}{\textbf{TRUE}}
+\newcommand{\False}{\textbf{FALSE}}
+
+% ---------------------------------------------------------------------------
+% Solution spaces
+% ---------------------------------------------------------------------------
+% Usage: \solution{height of blank answer space}{optional text}
+% The height argument reserves room for handwritten answers.
+\newcommand{\solution}[2]{%
+  \par\medskip
+  \noindent\textbf{Solution.}\par
+  #2
+  \par\vspace*{#1}\par
+}
+
+% ---------------------------------------------------------------------------
+% Hyperlinks and cross-references (load last)
+% ---------------------------------------------------------------------------
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\hypersetup{
+  pdftitle={Assignment 3 --- Chapter 6 Exercises},
+  pdfauthor={Christian Ulrik Niekrenz},
+  pdfsubject={Statistical Machine Learning},
+  pdfkeywords={linear model selection, regularization, lasso, ridge regression}
+}
+
+% ===========================================================================
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries Assignment 3}\\[0.4em]
+  {\large Statistical Machine Learning}\\[0.3em]
+  Due: 11:59 p.m., November 17, 2026\\[0.8em]
+  \textbf{Name:} Christian Ulrik Niekrenz \qquad
+  \textbf{Student ID:} 21435375
+\end{center}
+
+\bigskip
+
+\section*{Chapter 6 --- Conceptual Exercises}
+\addcontentsline{toc}{section}{Chapter 6 --- Conceptual Exercises}
+
+% ---------------------------------------------------------------------------
+\subsection*{Exercise 1}
+
+\subsubsection*{(a)}
+
+For the training error it will be the best subset selection method, since this method tries all possible models, and both forward- and backward-stepwise selection only try a subset of models.
+
+\subsubsection*{(b)}
+
+We cannot infer this a priori, since there is no guarantee that the model with the smallest training error will have the smallest test error. Therefore all of the methods could end up with the smallest test error.
+
+\subsubsection*{(c)}
+
+\begin{center}
+\begingroup
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}c c p{0.66\textwidth}@{}}
+\toprule
+Option & Answer & Justification \\
+\midrule
+i   & \True  & We add one predictor at a time, so the models are nested. \\
+ii  & \True  & We remove one predictor at a time, so the models are nested. \\
+iii & \False & Forward and backward can pick different predictors. \\
+iv  & \False & Same as above. \\
+v   & \False & We try all models for every size, so the best models do not have to be nested. \\
+\bottomrule
+\end{tabular}
+\endgroup
+\end{center}
+
+% ---------------------------------------------------------------------------
+\subsection*{Exercise 2}
+
+\subsubsection*{(a)}
+
+\begin{center}
+\begingroup
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}c c p{0.66\textwidth}@{}}
+\toprule
+Option & Answer & Justification \\
+\midrule
+i   & \False & We restrict the parameter space. \\
+ii  & \False & Same as above. \\
+iii & \True  & Less flexible and MSE decomposition into variance and bias gives this. \\
+iv  & \False & Less flexible, but the bias increases and the variance decreases, not the other way around. \\
+\bottomrule
+\end{tabular}
+\endgroup
+\end{center}
+
+\subsubsection*{(b)}
+
+Same as for the lasso.
+
+\subsubsection*{(c)}
+
+\begin{center}
+\begingroup
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}c c p{0.66\textwidth}@{}}
+\toprule
+Option & Answer & Justification \\
+\midrule
+i   & \False & More flexible, but the variance increases and the bias decreases, not the other way around. \\
+ii  & \True  & More flexible and MSE decomposition into variance and bias gives this. \\
+iii & \False & We expand the parameter space. \\
+iv  & \False & Same as above. \\
+\bottomrule
+\end{tabular}
+\endgroup
+\end{center}
+
+% ---------------------------------------------------------------------------
+\subsection*{Exercise 3}
+
+\subsubsection*{(a)}
+
+(iv): Since a larger $s$ will allow us to explore more of the parameter space, the training RSS will decrease.
+
+\subsubsection*{(b)}
+
+(ii): It will initially decrease since we allow more parameter configurations, but as $s$ increases we will begin to overfit the model and test RSS will start increasing again.
+
+\subsubsection*{(c)}
+
+(iii): As $s$ increases the flexibility of the model also increases and therefore the variance also increases.
+
+\subsubsection*{(d)}
+
+(iv): As $s$ increases the flexibility of the model also increases and therefore the bias will decrease.
+
+\subsubsection*{(e)}
+
+(v): The irreducible error will not be affected by this.
+
+% ---------------------------------------------------------------------------
+\subsection*{Exercise 4}
+
+\subsubsection*{(a)}
+
+(iii): When we increase $\lambda$ we restrict the parameter space, and therefore make the model less flexible, leading to an increase in the training RSS.
+
+\subsubsection*{(b)}
+
+(ii): Since $\lambda=0$ leads to a very flexible model, we will have overfitting here. As $\lambda$ increases, the test RSS will decrease since we get rid of the overfitting. But at some point we will restrict the model too much and the test RSS will rise again.
+
+\subsubsection*{(c)}
+
+(iv): As $\lambda$ increases the flexibility of the model decreases and therefore the variance also decreases.
+
+\subsubsection*{(d)}
+
+(iii): As $\lambda$ increases the flexibility of the model decreases and therefore the bias will increase.
+
+\subsubsection*{(e)}
+
+(v): The irreducible error will not be affected by this.
+
+% ---------------------------------------------------------------------------
+\subsection*{Exercise 7}
+
+Throughout, let
+\begin{align*}
+\text{RSS}(\beta_0,\boldsymbol{\beta}) = \sum_{i=1}^n \Big( y_i - \beta_0 - \sum_{j=1}^p x_{ij}\beta_j \Big)^2 ,
+\qquad \boldsymbol{\beta} = (\beta_1,\dots,\beta_p)^\top .
+\end{align*}
+
+\subsubsection*{(a)}
+Since $\epsilon_1,\dots,\epsilon_n \overset{\text{iid}}{\sim} N(0,\sigma^2)$, we have
+$y_i \mid \mathbf{X},\boldsymbol{\beta} \sim N\big(\beta_0 + \sum_{j=1}^p x_{ij}\beta_j,\ \sigma^2\big)$ independently. Hence
+\begin{align*}
+L(\mathbf{y} \mid \mathbf{X}, \boldsymbol{\beta}, \sigma^2)
+&= \prod_{i=1}^n \frac{1}{\sqrt{2\pi\sigma^2}}
+   \exp\!\left( -\frac{\big( y_i - \beta_0 - \sum_{j=1}^p x_{ij}\beta_j \big)^2}{2\sigma^2} \right) \\
+&= \left( 2\pi\sigma^2 \right)^{-n/2}
+   \exp\!\left( -\frac{1}{2\sigma^2} \sum_{i=1}^n \Big( y_i - \beta_0 - \sum_{j=1}^p x_{ij}\beta_j \Big)^2 \right) \\
+&= \left( 2\pi\sigma^2 \right)^{-n/2}
+   \exp\!\left( -\frac{\text{RSS}}{2\sigma^2} \right).
+\end{align*}
+
+\subsubsection*{(b)}
+Since $\beta_1,\dots,\beta_p$ are iid double-exponential with mean $0$ and scale $b$,
+\begin{align*}
+p(\boldsymbol{\beta})
+= \prod_{j=1}^p \frac{1}{2b} \exp\!\left( -\frac{|\beta_j|}{b} \right)
+= \left( \frac{1}{2b} \right)^{p} \exp\!\left( -\frac{1}{b} \sum_{j=1}^p |\beta_j| \right).
+\end{align*}
+Taking a flat (improper) prior on the intercept $\beta_0$, Bayes' theorem gives
+\begin{align*}
+p(\boldsymbol{\beta} \mid \mathbf{X}, \mathbf{y})
+&\propto L(\mathbf{y} \mid \mathbf{X}, \boldsymbol{\beta}, \sigma^2)\, p(\boldsymbol{\beta}) \\
+&= \left( 2\pi\sigma^2 \right)^{-n/2} \exp\!\left( -\frac{\text{RSS}}{2\sigma^2} \right)
+   \cdot \left( \frac{1}{2b} \right)^{p} \exp\!\left( -\frac{1}{b} \sum_{j=1}^p |\beta_j| \right) \\
+&\propto \exp\!\left( -\frac{\text{RSS}}{2\sigma^2} - \frac{1}{b} \sum_{j=1}^p |\beta_j| \right).
+\end{align*}
+
+\subsubsection*{(c)}
+The posterior mode maximises the posterior density. Since $\log$ is strictly increasing,
+negating turns a maximisation into a minimisation, and multiplying by the positive
+constant $2\sigma^2$ does not change the minimiser, we get
+\begin{align*}
+\hat{\boldsymbol{\beta}}_{\text{mode}}
+&= \arg\max_{\boldsymbol{\beta}}\ p(\boldsymbol{\beta} \mid \mathbf{X}, \mathbf{y})
+ = \arg\max_{\boldsymbol{\beta}}\ \log p(\boldsymbol{\beta} \mid \mathbf{X}, \mathbf{y}) \\
+&= \arg\max_{\boldsymbol{\beta}} \left( -\frac{\text{RSS}}{2\sigma^2} - \frac{1}{b} \sum_{j=1}^p |\beta_j| \right) \\
+&= \arg\min_{\boldsymbol{\beta}} \left( \frac{\text{RSS}}{2\sigma^2} + \frac{1}{b} \sum_{j=1}^p |\beta_j| \right) \\
+&= \arg\min_{\boldsymbol{\beta}} \left( \text{RSS} + \frac{2\sigma^2}{b} \sum_{j=1}^p |\beta_j| \right).
+\end{align*}
+This is exactly the lasso ($\ell_1$-penalised) criterion
+$\text{RSS} + \lambda \sum_{j=1}^p |\beta_j|$ with
+\begin{align*}
+\lambda = \frac{2\sigma^2}{b}.
+\end{align*}
+Hence the lasso estimate is the mode of the posterior distribution of $\boldsymbol{\beta}$.
+
+\subsubsection*{(d)}
+Since $\beta_1,\dots,\beta_p$ are iid normal with mean $0$ and variance $c$,
+\begin{align*}
+p(\boldsymbol{\beta})
+= \prod_{j=1}^p \frac{1}{\sqrt{2\pi c}} \exp\!\left( -\frac{\beta_j^2}{2c} \right)
+= \left( 2\pi c \right)^{-p/2} \exp\!\left( -\frac{1}{2c} \sum_{j=1}^p \beta_j^2 \right).
+\end{align*}
+Again taking a flat (improper) prior on the intercept $\beta_0$, Bayes' theorem gives
+\begin{align*}
+p(\boldsymbol{\beta} \mid \mathbf{X}, \mathbf{y})
+&\propto L(\mathbf{y} \mid \mathbf{X}, \boldsymbol{\beta}, \sigma^2)\, p(\boldsymbol{\beta}) \\
+&= \left( 2\pi\sigma^2 \right)^{-n/2} \exp\!\left( -\frac{\text{RSS}}{2\sigma^2} \right)
+   \cdot \left( 2\pi c \right)^{-p/2} \exp\!\left( -\frac{1}{2c} \sum_{j=1}^p \beta_j^2 \right) \\
+&\propto \exp\!\left( -\frac{\text{RSS}}{2\sigma^2} - \frac{1}{2c} \sum_{j=1}^p \beta_j^2 \right).
+\end{align*}
+
+\subsubsection*{(e)}
+As in (c), the posterior mode maximises the posterior density, so taking $\log$, negating
+and multiplying by the positive constant $2\sigma^2$ gives
+\begin{align*}
+\hat{\boldsymbol{\beta}}_{\text{mode}}
+&= \arg\max_{\boldsymbol{\beta}}\ \log p(\boldsymbol{\beta} \mid \mathbf{X}, \mathbf{y}) \\
+&= \arg\max_{\boldsymbol{\beta}} \left( -\frac{\text{RSS}}{2\sigma^2} - \frac{1}{2c} \sum_{j=1}^p \beta_j^2 \right) \\
+&= \arg\min_{\boldsymbol{\beta}} \left( \frac{\text{RSS}}{2\sigma^2} + \frac{1}{2c} \sum_{j=1}^p \beta_j^2 \right) \\
+&= \arg\min_{\boldsymbol{\beta}} \left( \text{RSS} + \frac{\sigma^2}{c} \sum_{j=1}^p \beta_j^2 \right).
+\end{align*}
+This is exactly the ridge regression ($\ell_2$-penalised) criterion
+$\text{RSS} + \lambda \sum_{j=1}^p \beta_j^2$ with
+\begin{align*}
+\lambda = \frac{\sigma^2}{c}.
+\end{align*}
+Hence the ridge regression estimate is the mode of the posterior distribution of $\boldsymbol{\beta}$.
+
+For the mean, note that the exponent
+$-\frac{\text{RSS}}{2\sigma^2} - \frac{1}{2c} \sum_{j=1}^p \beta_j^2$
+is a quadratic function of $(\beta_0,\boldsymbol{\beta})$, so the posterior is a (multivariate) normal distribution.
+A normal distribution is symmetric and unimodal around its mean, so its mean and mode coincide.
+Hence the ridge regression estimate is also the posterior mean of $\boldsymbol{\beta}$.
+
+
+\end{document}
