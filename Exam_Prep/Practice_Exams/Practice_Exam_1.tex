@@ -1,0 +1,231 @@
+% !TEX program = pdflatex
+% !TEX TS-program = pdflatex
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------------------
+% Encoding, language and typography
+% ---------------------------------------------------------------------------
+\usepackage[T1]{fontenc}        % proper 8-bit font encoding
+\usepackage{lmodern}            % scalable Latin Modern fonts
+\usepackage[english]{babel}     % language rules (hyphenation, also used by spell checkers)
+\usepackage{csquotes}           % correct quotation marks: \enquote{...}
+\usepackage{microtype}          % better justification and spacing
+\usepackage{setspace}           % line spacing control
+\setstretch{1.1}
+
+% ---------------------------------------------------------------------------
+% Page layout and headers
+% ---------------------------------------------------------------------------
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{MATH 4432 --- Practice Final Exam 1}
+\fancyfoot[C]{\thepage\ of \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+
+% ---------------------------------------------------------------------------
+% Mathematics
+% ---------------------------------------------------------------------------
+\usepackage{amsmath}            % core math environments
+\usepackage{amssymb}            % extra symbols (\mathbb, \nexists, ...)
+\usepackage{amsfonts}
+\usepackage{mathtools}          % fixes and extensions to amsmath
+\usepackage{bm}                 % bold math symbols: \bm{\beta}
+\usepackage{dsfont}             % indicator function \mathds{1}
+
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\Bias}{Bias}
+\DeclareMathOperator{\argmin}{arg\,min}
+\DeclareMathOperator{\argmax}{arg\,max}
+\DeclareMathOperator{\sign}{sign}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\bX}{\bm{X}}
+\newcommand{\bx}{\bm{x}}
+\newcommand{\by}{\bm{y}}
+\newcommand{\bz}{\bm{z}}
+\newcommand{\bp}{\bm{p}}
+\newcommand{\bW}{\bm{W}}
+\newcommand{\bbeta}{\bm{\beta}}
+\newcommand{\bhbeta}{\hat{\bm{\beta}}}
+\newcommand{\beps}{\bm{\varepsilon}}
+\newcommand{\bmu}{\bm{\mu}}
+\newcommand{\bSigma}{\bm{\Sigma}}
+\newcommand{\ind}{\mathds{1}}
+
+% ---------------------------------------------------------------------------
+% Figures, tables, lists
+% ---------------------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{booktabs}           % professional tables
+\usepackage{enumitem}           % customizable lists
+
+% True/False answer labels
+\newcommand{\True}{\textbf{TRUE}}
+\newcommand{\False}{\textbf{FALSE}}
+
+% ---------------------------------------------------------------------------
+% Boxes and exam layout
+% ---------------------------------------------------------------------------
+\usepackage[most]{tcolorbox}
+\newtcolorbox{frontbox}{colback=white, colframe=black, boxrule=0.6pt, sharp corners}
+\newcommand{\mk}[1]{\hfill(#1 marks)}
+\newcommand{\hint}[1]{\par\smallskip\noindent(\textit{Hint:} #1)}
+\newcommand{\question}[2]{\bigskip\noindent\textbf{#1.}\ (#2 marks)\par\smallskip}
+
+% ---------------------------------------------------------------------------
+% Hyperlinks and cross-references (load last)
+% ---------------------------------------------------------------------------
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\hypersetup{
+  pdftitle={MATH 4432 Practice Final Exam 1},
+  pdfsubject={Statistical Machine Learning}
+}
+
+% ===========================================================================
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries Practice Final Exam 1}\\[0.4em]
+  {\large MATH 4432 Statistical Machine Learning}\\[0.3em]
+  Time allowed: 3 hours \qquad Total marks: 100
+\end{center}
+
+\begin{frontbox}
+INSTRUCTIONS:
+\begin{enumerate}[nosep]
+  \item Answer \underline{ALL} of the following questions.
+  \item The full mark for this examination is \underline{100}.
+  \item Answers \underline{without sufficient explanations/steps} receive no or partial marks.
+  \item \textbf{Closed book and each student should work on the final exam questions independently.}
+\end{enumerate}
+\smallskip
+\emph{Practice paper written in the format of the Fall 2025 final. Each question has a hint; full solutions are in \texttt{Practice\_Exam\_1\_Solutions.pdf}.}
+\end{frontbox}
+
+% ===========================================================================
+\question{1}{10}
+
+Consider a binary classifier that outputs a score $\hat p(\bx) = \hat{\Prob}(Y = 1\mid\bX = \bx)$ and predicts $\hat Y_t = \ind\{\hat p(\bX) > t\}$ for a threshold $t$.
+
+\begin{enumerate}[label=(\alph*)]
+  \item Define the true positive rate (TPR), false positive rate (FPR), true negative rate (TNR) and false negative rate (FNR), both in terms of the counts of the confusion matrix and as (conditional) probabilities. Explain why TPR and FPR do not depend on the proportion of positives in the population, while the precision does. \mk{5}
+  \item Explain how the ROC curve is constructed. Suppose the classifier has a tuning parameter $\lambda$ (e.g.\ the penalty in penalised logistic regression, or $K$ in KNN). Explain how ROC curves can be used to choose $\lambda$, and on which data they should be computed. \mk{5}
+\end{enumerate}
+
+\hint{normalise each rate by the true class (a row of the confusion matrix). For the precision, apply Bayes' theorem with the prevalence $\pi = \Prob(Y=1)$. In (b), keep apart the threshold $t$ (moves along one curve) and the tuning parameter $\lambda$ (gives a new fit).}
+
+% ===========================================================================
+\question{2}{10}
+
+\begin{enumerate}[label=(\alph*)]
+  \item Find the optimal solution of $\min_w\ \tfrac12(z - w)^2 + \lambda\abs{w}$, where $z$ is a known scalar and $\lambda > 0$. \mk{5}
+  \item Suppose we have collected a data set $\{\bx_i, y_i\}_{i=1,\dots,n}$, where $\bx_i = [x_{i1},\dots,x_{ip}]^\top\in\R^p$ and $y_i\in\R$. Consider the Lasso problem
+  \[
+    \min_{\beta_1,\dots,\beta_p}\ \frac12\sum_{i=1}^n\Bigl(y_i - \sum_{j=1}^p x_{ij}\beta_j\Bigr)^2 + \lambda\sum_{j=1}^p\abs{\beta_j},
+  \]
+  where the columns of the design matrix satisfy $\sum_{i=1}^n x_{ij}^2 = j$ for $j = 1,\dots,p$. Derive the coordinate descent algorithm to optimise $\{\beta_1,\dots,\beta_p\}$. \mk{5}
+\end{enumerate}
+
+\hint{in (a), treat the cases $w>0$, $w<0$ and $w=0$ separately; at $w=0$ use the subgradient of $\abs{w}$. In (b), form the partial residual $r_i^{(j)} = y_i - \sum_{k\ne j}x_{ik}\beta_k$ and reduce the one-coordinate problem to (a). Note that $\sum_i x_{ij}^2 = j$, not $1$.}
+
+% ===========================================================================
+\question{3}{10}
+
+A disease has prevalence $1\%$ in a population. A diagnostic test has sensitivity $\Prob(+\mid\text{disease}) = 0.95$ and specificity $\Prob(-\mid\text{no disease}) = 0.90$.
+
+\begin{enumerate}[label=(\alph*)]
+  \item A randomly selected person tests positive. What is the probability that this person has the disease? \mk{4}
+  \item The person takes a second, different test with the same sensitivity and specificity, and it is also positive. Assume the two test results are conditionally independent given the disease status. What is now the probability that the person has the disease? \mk{4}
+  \item Suppose instead that the \enquote{second test} is just the first test read a second time by a different lab worker from the same sample, so that its result always equals the first result. What is the probability now? Explain. \mk{2}
+\end{enumerate}
+
+\hint{use the sum rule for the denominator and Bayes' theorem. In (b), the product rule plus conditional independence gives $\Prob(+,+\mid D) = \Prob(+\mid D)^2$. Compare (c) with the two witnesses who talk to each other in the first lecture.}
+
+% ===========================================================================
+\question{4}{15}
+
+Consider the linear model $\by = \bX\bbeta + \beps$, with $\bX\in\R^{n\times p}$ of full column rank and $\E[\beps] = \bm 0$.
+
+\begin{enumerate}[label=(\alph*)]
+  \item Derive the ordinary least squares (OLS) estimator by differentiating the residual sum of squares and setting the derivative to zero. Show that the solution is a minimum. \mk{5}
+  \item Let $w_1,\dots,w_n > 0$ be known weights and $\bW = \diag(w_1,\dots,w_n)$. Derive the closed-form weighted least squares (WLS) estimator that minimises $\sum_{i=1}^n w_i(y_i - \bx_i^\top\bbeta)^2$. \mk{5}
+  \item Suppose $\Var(\beps) = \sigma^2\bW^{-1}$, i.e.\ $\Var(\varepsilon_i) = \sigma^2/w_i$. Show that the WLS estimator is unbiased and find its covariance matrix. Explain why it is sensible to choose weights inversely proportional to the error variance. \mk{5}
+\end{enumerate}
+
+\hint{use $\partial(\bm a^\top\bbeta)/\partial\bbeta = \bm a$ and $\partial(\bbeta^\top\bm A\bbeta)/\partial\bbeta = 2\bm A\bbeta$ for symmetric $\bm A$. In (c), write $\bhbeta^{\text{WLS}} = \bm A\by$ with $\bm A\bX = \bm I$ and use $\Var(\bm A\by) = \bm A\Var(\by)\bm A^\top$. Think about what $\bW^{1/2}$ does to the errors.}
+
+% ===========================================================================
+\question{5}{20}
+
+Given a data set $\mathcal D = \{\bx_i, y_i\}_{i=1}^n$ with $\bx_i\in\R^p$ and $y_i\in\{1,\dots,K\}$, linear discriminant analysis (LDA) assumes
+\[
+  \bX\mid Y = k\ \sim\ \mathcal N_p(\bmu_k, \bSigma), \qquad \Prob(Y = k) = \pi_k, \qquad k = 1,\dots,K .
+\]
+
+\begin{enumerate}[label=(\alph*)]
+  \item Use Bayes' theorem to derive the discriminant function $\delta_k(\bx)$ of LDA and the resulting classification rule. \mk{5}
+  \item Explain exactly where the assumption that all classes share the same covariance matrix $\bSigma$ is used in (a). What changes if each class has its own covariance matrix $\bSigma_k$ (QDA)? Compare the number of covariance parameters of the two methods and discuss the bias--variance trade-off between them. \mk{5}
+  \item In practice $\pi_k$, $\bmu_k$ and $\bSigma$ are unknown. Give the plug-in estimates used by LDA. Explain why the pooled covariance estimate divides by $n - K$. \mk{5}
+  \item Consider $K = 2$. Show that the log-odds $\log\bigl(\Prob(Y=1\mid\bx)/\Prob(Y=2\mid\bx)\bigr)$ under LDA is linear in $\bx$. Logistic regression assumes the same functional form. Explain the difference between the two methods and when you would prefer each. \mk{5}
+\end{enumerate}
+
+\hint{compare $\log\bigl(\pi_k f_k(\bx)\bigr)$ across $k$ and drop every term that is the same for all classes. In (c), what is $\E\bigl[\sum_{i:\,y_i=k}(\bx_i - \hat\bmu_k)(\bx_i - \hat\bmu_k)^\top\bigr]$? In (d), think of a generative model versus a conditional likelihood.}
+
+% ===========================================================================
+\question{6}{10}
+
+\begin{enumerate}[label=(\alph*)]
+  \item Let $T_1,\dots,T_B$ be identically distributed random variables (e.g.\ predictions of $B$ trees at a point $\bx$), each with variance $\sigma^2$, and with pairwise correlation $\rho > 0$. Derive the variance of their average. Use the result to explain how bagging reduces variance and how a random forest improves on bagging. \mk{5}
+  \item In bagging with bootstrap samples of size $n$, find the probability that a given observation is \emph{not} in a particular bootstrap sample and its limit as $n\to\infty$. Explain what the out-of-bag (OOB) error is and why it is a valid estimate of the test error. \mk{5}
+\end{enumerate}
+
+\hint{expand the variance of a sum into variances and covariances. In (b), each of the $n$ draws misses a given observation with probability $1 - 1/n$, and $(1 - 1/n)^n\to e^{-1}$. Part (b) is mainly conceptual.}
+
+% ===========================================================================
+\question{7}{10}
+
+Consider the linear regression model fitted by least squares, $\bhbeta = (\bX^\top\bX)^{-1}\bX^\top\by$, with hat matrix $\bm H = \bX(\bX^\top\bX)^{-1}\bX^\top$, leverages $h_i = \bx_i^\top(\bX^\top\bX)^{-1}\bx_i$ and residuals $e_i = y_i - \bx_i^\top\bhbeta$.
+Let $\bhbeta_{[i]}$ be the least squares estimate with the $i$-th observation deleted, and $e_{[i]} = y_i - \bx_i^\top\bhbeta_{[i]}$.
+Show that
+\[
+  e_{[i]} = \frac{e_i}{1 - h_i},
+  \qquad\text{and hence}\qquad
+  \mathrm{CV}_{(n)} = \frac1n\sum_{i=1}^n\Bigl(\frac{y_i - \hat y_i}{1 - h_i}\Bigr)^2 .
+\]
+Explain why this is useful in practice.
+
+\hint{write $\bX_{[i]}^\top\bX_{[i]} = \bX^\top\bX - \bx_i\bx_i^\top$ and $\bX_{[i]}^\top\by_{[i]} = \bX^\top\by - \bx_i y_i$, and use the Sherman--Morrison formula $(\bm A - \bm u\bm u^\top)^{-1} = \bm A^{-1} + \dfrac{\bm A^{-1}\bm u\bm u^\top\bm A^{-1}}{1 - \bm u^\top\bm A^{-1}\bm u}$.}
+
+% ===========================================================================
+\question{8}{15}
+
+Gradient boosting fits $F(\bx) = f_0 + \sum_{m=1}^M f_m(\bx)$ for a differentiable loss $L(y, F)$.
+
+\begin{enumerate}[label=(\alph*)]
+  \item Define the \emph{working response} used at the $m$-th iteration of gradient boosting. Derive it for the squared loss $L = \frac12(y - F)^2$, the absolute loss $L = \abs{y - F}$, and the logistic loss $L = -\bigl[yF - \log(1 + e^F)\bigr]$ with $y\in\{0,1\}$. \mk{5}
+  \item For the squared loss, find $f_0$ and show that gradient boosting with regression trees amounts to repeatedly fitting trees to the current residuals. What are the fitted values in the terminal nodes? \mk{5}
+  \item For logistic regression with a linear predictor $F(\bx) = \bx^\top\bbeta$, show that one Newton--Raphson step for maximising the log-likelihood can be written as a weighted least squares problem
+  \[
+    \bbeta^{\text{new}} = (\bX^\top\bW\bX)^{-1}\bX^\top\bW\bz,
+  \]
+  and identify the weights $\bW$ and the working response $\bz$. \mk{5}
+\end{enumerate}
+
+\hint{the working response is $-\partial L/\partial F$ evaluated at the current fit. In (b), substitute $r_{im} = y_i - \hat F_{m-1}(\bx_i)$ into the loss. In (c), the log-likelihood has gradient $\bX^\top(\by - \bm p)$ and Hessian $-\bX^\top\bW\bX$; factor $(\bX^\top\bW\bX)^{-1}\bX^\top\bW$ out of the Newton step.}
+
+\begin{center}--- END ---\end{center}
+
+\end{document}

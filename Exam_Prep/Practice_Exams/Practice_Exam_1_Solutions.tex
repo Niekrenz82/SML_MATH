@@ -1,0 +1,425 @@
+% !TEX program = pdflatex
+% !TEX TS-program = pdflatex
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------------------
+% Encoding, language and typography
+% ---------------------------------------------------------------------------
+\usepackage[T1]{fontenc}        % proper 8-bit font encoding
+\usepackage{lmodern}            % scalable Latin Modern fonts
+\usepackage[english]{babel}     % language rules (hyphenation, also used by spell checkers)
+\usepackage{csquotes}           % correct quotation marks: \enquote{...}
+\usepackage{microtype}          % better justification and spacing
+\usepackage{setspace}           % line spacing control
+\setstretch{1.1}
+
+% ---------------------------------------------------------------------------
+% Page layout and headers
+% ---------------------------------------------------------------------------
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{MATH 4432 --- Practice Final Exam 1: Solutions}
+\fancyfoot[C]{\thepage\ of \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+
+% ---------------------------------------------------------------------------
+% Mathematics
+% ---------------------------------------------------------------------------
+\usepackage{amsmath}            % core math environments
+\usepackage{amssymb}            % extra symbols (\mathbb, \nexists, ...)
+\usepackage{amsfonts}
+\usepackage{mathtools}          % fixes and extensions to amsmath
+\usepackage{bm}                 % bold math symbols: \bm{\beta}
+\usepackage{dsfont}             % indicator function \mathds{1}
+
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\Bias}{Bias}
+\DeclareMathOperator{\argmin}{arg\,min}
+\DeclareMathOperator{\argmax}{arg\,max}
+\DeclareMathOperator{\sign}{sign}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\bX}{\bm{X}}
+\newcommand{\bx}{\bm{x}}
+\newcommand{\by}{\bm{y}}
+\newcommand{\bz}{\bm{z}}
+\newcommand{\bp}{\bm{p}}
+\newcommand{\bW}{\bm{W}}
+\newcommand{\bbeta}{\bm{\beta}}
+\newcommand{\bhbeta}{\hat{\bm{\beta}}}
+\newcommand{\beps}{\bm{\varepsilon}}
+\newcommand{\bmu}{\bm{\mu}}
+\newcommand{\bSigma}{\bm{\Sigma}}
+\newcommand{\ind}{\mathds{1}}
+
+% ---------------------------------------------------------------------------
+% Figures, tables, lists
+% ---------------------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{booktabs}           % professional tables
+\usepackage{enumitem}           % customizable lists
+
+% True/False answer labels
+\newcommand{\True}{\textbf{TRUE}}
+\newcommand{\False}{\textbf{FALSE}}
+
+% ---------------------------------------------------------------------------
+% Boxes and exam layout
+% ---------------------------------------------------------------------------
+\usepackage[most]{tcolorbox}
+\newtcolorbox{frontbox}{colback=white, colframe=black, boxrule=0.6pt, sharp corners}
+\newcommand{\mk}[1]{\hfill(#1 marks)}
+\newcommand{\question}[2]{\bigskip\noindent\textbf{#1.}\ (#2 marks)\par\smallskip}
+
+% ---------------------------------------------------------------------------
+% Hyperlinks and cross-references (load last)
+% ---------------------------------------------------------------------------
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\hypersetup{
+  pdftitle={MATH 4432 Practice Final Exam 1 --- Solutions},
+  pdfsubject={Statistical Machine Learning}
+}
+
+% ===========================================================================
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries Practice Final Exam 1 --- Solutions}\\[0.4em]
+  {\large MATH 4432 Statistical Machine Learning}\\[0.3em]
+  Questions: \texttt{Practice\_Exam\_1.pdf}
+\end{center}
+
+% ---------------------------------------------------------------------------
+\section*{Question 1}
+
+\subsection*{(a)}
+Let $P = TP + FN$ be the number of actual positives and $N = FP + TN$ the number of actual negatives.
+The four rates are normalised by the \emph{true} class:
+\begin{alignat*}{3}
+  \mathrm{TPR} &= \frac{TP}{P} &&= \Prob(\hat Y_t = 1\mid Y = 1) &&\quad\text{(sensitivity, recall, power)}\\
+  \mathrm{FNR} &= \frac{FN}{P} &&= \Prob(\hat Y_t = 0\mid Y = 1) = 1 - \mathrm{TPR} &&\quad\text{(type II error)}\\
+  \mathrm{FPR} &= \frac{FP}{N} &&= \Prob(\hat Y_t = 1\mid Y = 0) &&\quad\text{(type I error, $1-$specificity)}\\
+  \mathrm{TNR} &= \frac{TN}{N} &&= \Prob(\hat Y_t = 0\mid Y = 0) = 1 - \mathrm{FPR} &&\quad\text{(specificity)}
+\end{alignat*}
+The count formulas are the empirical estimates of the conditional probabilities; e.g.\ $\mathrm{TPR}(t) = \Prob(\hat p(\bX) > t\mid Y = 1)$.
+
+Because TPR and FPR \emph{condition on} $Y$, they only depend on the distribution of the score within each class, not on $\pi = \Prob(Y=1)$.
+The precision conditions on the prediction instead, and by Bayes' theorem
+\[
+  \mathrm{PPV}(t) = \Prob(Y = 1\mid\hat Y_t = 1) = \frac{\pi\,\mathrm{TPR}(t)}{\pi\,\mathrm{TPR}(t) + (1-\pi)\,\mathrm{FPR}(t)},
+\]
+which depends on $\pi$: with a rare positive class, even a small FPR produces many false positives relative to true positives.
+Similarly, the overall error rate $\pi\,\mathrm{FNR} + (1-\pi)\,\mathrm{FPR}$ depends on $\pi$.
+
+\subsection*{(b)}
+\paragraph{Construction.}
+The ROC curve is the curve $t\mapsto(\mathrm{FPR}(t), \mathrm{TPR}(t))$ as $t$ sweeps over all thresholds.
+\begin{enumerate}[nosep]
+  \item Fit the model and compute the scores $\hat p(\bx_i)$ (on held-out data).
+  \item Sort the observations by score and use each distinct score as a threshold.
+  \item For each threshold, compute the confusion matrix and plot the point (FPR, TPR).
+  \item The curve starts at $(0,0)$ (threshold above all scores) and ends at $(1,1)$ (threshold below all scores). Moving down the sorted list, each positive moves the curve up by $1/P$ and each negative moves it right by $1/N$.
+\end{enumerate}
+The diagonal corresponds to random guessing (AUC $= 0.5$) and the top-left corner to a perfect classifier (AUC $= 1$). The area under the curve satisfies $\mathrm{AUC} = \Prob(\hat p(\bX^+) > \hat p(\bX^-))$ for a random positive $\bX^+$ and a random negative $\bX^-$.
+
+\paragraph{Tuning.}
+Changing $t$ does not change the fitted model, it moves along \emph{one} ROC curve.
+Changing the tuning parameter $\lambda$ changes the fit $\hat p_\lambda$ and so gives a \emph{new} curve: one model and one ROC curve per value of $\lambda$.
+\begin{itemize}[nosep]
+  \item For a grid $\lambda_1,\dots,\lambda_M$, fit $\hat p_{\lambda_m}$ and compute its ROC curve and $\mathrm{AUC}(\lambda_m)$.
+  \item These must be computed on \textbf{held-out data} (validation set or cross-validation). On the training data the ROC is optimistic; e.g.\ KNN with $K=1$ has a nearly perfect training ROC but generalises poorly.
+  \item Choose $\hat\lambda = \argmax_\lambda\mathrm{AUC}_{\text{CV}}(\lambda)$. AUC summarises performance over all thresholds, so the models are compared without committing to $t=0.5$. If one curve lies above another everywhere, that model is better at every threshold; if curves cross, the choice depends on the FPR region of interest.
+  \item Finally, choose the operating threshold $t$ on the selected curve from the costs of the two error types (e.g.\ $t^\ast = c_{FP}/(c_{FP}+c_{FN})$ with calibrated probabilities, or Youden's $\max_t\{\mathrm{TPR}(t)-\mathrm{FPR}(t)\}$).
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\section*{Question 2}
+
+\subsection*{(a)}
+$g(w) = \tfrac12(z-w)^2 + \lambda\abs{w}$ is strictly convex. Consider the three cases.
+\begin{itemize}
+  \item $w > 0$: $g'(w) = w - z + \lambda = 0\Rightarrow w = z - \lambda$, which is valid only if $z > \lambda$.
+  \item $w < 0$: $g'(w) = w - z - \lambda = 0\Rightarrow w = z + \lambda$, valid only if $z < -\lambda$.
+  \item $w = 0$: optimal iff $0$ is in the subdifferential, $0\in -z + \lambda[-1,1]$, i.e.\ $\abs{z}\le\lambda$.
+\end{itemize}
+Hence the solution is the soft-thresholding operator
+\[
+  \boxed{\;\hat w = S(z,\lambda) = \sign(z)\,(\abs{z} - \lambda)_+ =
+  \begin{cases} z - \lambda, & z > \lambda,\\ 0, & \abs{z}\le\lambda,\\ z + \lambda, & z < -\lambda.\end{cases}\;}
+\]
+
+\subsection*{(b)}
+The objective is a smooth convex quadratic plus the separable convex penalty $\lambda\sum_j\abs{\beta_j}$, so coordinate-wise minimisation converges to the global minimum.
+
+Fix $\beta_k$, $k\ne j$, and define the partial residual $r_i^{(j)} = y_i - \sum_{k\ne j}x_{ik}\beta_k$. Then
+\[
+  \frac12\sum_{i=1}^n\bigl(r_i^{(j)} - x_{ij}\beta_j\bigr)^2 + \lambda\abs{\beta_j}
+  = \frac{a_j}{2}\beta_j^2 - z_j\beta_j + \lambda\abs{\beta_j} + \text{const},
+\]
+with $z_j = \sum_i x_{ij}r_i^{(j)}$ and $a_j = \sum_i x_{ij}^2 = j$.
+Dividing by $a_j$: $\tfrac12(\beta_j - z_j/a_j)^2 + (\lambda/a_j)\abs{\beta_j} + \text{const}$, so by (a), $\beta_j = S(z_j/a_j, \lambda/a_j) = S(z_j,\lambda)/a_j$. With $a_j = j$:
+\[
+  \boxed{\;\beta_j \leftarrow \frac1j\,S\Bigl(\sum_{i=1}^n x_{ij}\,r_i^{(j)},\ \lambda\Bigr),
+  \qquad r_i^{(j)} = y_i - \sum_{k\ne j}x_{ik}\beta_k .\;}
+\]
+\textbf{Algorithm:} initialise $\bbeta = \bm 0$; cycle over $j = 1,\dots,p,1,2,\dots$, each time computing $r^{(j)}$ with the most recent coefficients and applying the update; stop when the coefficients change by less than a tolerance.
+(If the loss were scaled as $\frac{1}{2n}\mathrm{RSS}$, the threshold would become $n\lambda$.)
+
+% ---------------------------------------------------------------------------
+\section*{Question 3}
+
+Let $D$ be the event of disease, $\Prob(D) = 0.01$, $\Prob(+\mid D) = 0.95$, $\Prob(+\mid D^c) = 1 - 0.90 = 0.10$.
+
+\subsection*{(a)}
+By the sum rule, $\Prob(+) = 0.95\cdot 0.01 + 0.10\cdot 0.99 = 0.0095 + 0.099 = 0.1085$, so
+\[
+  \Prob(D\mid +) = \frac{\Prob(+\mid D)\Prob(D)}{\Prob(+)} = \frac{0.0095}{0.1085} \approx \boxed{0.0876}.
+\]
+Despite the good test, fewer than $9\%$ of positives are diseased because the disease is rare (this is the precision of the test; compare Question 1(a)).
+
+\subsection*{(b)}
+By the product rule and conditional independence, $\Prob(+,+\mid D) = 0.95^2$ and $\Prob(+,+\mid D^c) = 0.10^2$. Then
+\[
+  \Prob(D\mid +,+) = \frac{0.95^2\cdot 0.01}{0.95^2\cdot 0.01 + 0.10^2\cdot 0.99}
+  = \frac{0.009025}{0.009025 + 0.0099} = \frac{0.009025}{0.018925}\approx\boxed{0.477}.
+\]
+(Equivalently, use the posterior $0.0876$ from (a) as the new prior.)
+
+\subsection*{(c)}
+Now $\Prob(+_2\mid +_1, D) = \Prob(+_2\mid +_1, D^c) = 1$: the second result is completely determined by the first and carries no new information. Hence
+\[
+  \Prob(D\mid +,+) = \frac{0.95\cdot 1\cdot 0.01}{0.95\cdot 1\cdot 0.01 + 0.10\cdot 1\cdot 0.99} = \Prob(D\mid +)\approx 0.0876 .
+\]
+The conditional independence assumption in (b) is what makes the second test informative; a correct probabilistic model automatically discards redundant evidence (as with the two witnesses who talk to each other in the lecture).
+
+% ---------------------------------------------------------------------------
+\section*{Question 4}
+
+Two matrix-calculus rules: $\partial(\bm a^\top\bbeta)/\partial\bbeta = \bm a$ and $\partial(\bbeta^\top\bm A\bbeta)/\partial\bbeta = 2\bm A\bbeta$ for symmetric $\bm A$.
+
+\subsection*{(a)}
+\[
+  \mathrm{RSS}(\bbeta) = (\by - \bX\bbeta)^\top(\by - \bX\bbeta) = \by^\top\by - 2\bbeta^\top\bX^\top\by + \bbeta^\top\bX^\top\bX\bbeta .
+\]
+\[
+  \frac{\partial\,\mathrm{RSS}}{\partial\bbeta} = -2\bX^\top\by + 2\bX^\top\bX\bbeta = \bm 0
+  \;\Longrightarrow\;
+  \bX^\top\bX\bhbeta = \bX^\top\by
+  \;\Longrightarrow\;
+  \boxed{\bhbeta^{\text{OLS}} = (\bX^\top\bX)^{-1}\bX^\top\by.}
+\]
+The Hessian is $2\bX^\top\bX$, and $\bm v^\top\bX^\top\bX\bm v = \norm{\bX\bm v}^2 > 0$ for $\bm v\neq\bm 0$ when $\bX$ has full column rank. So RSS is strictly convex and $\bhbeta$ is its unique minimiser. (Full column rank is also what makes $\bX^\top\bX$ invertible; it fails if $p>n$ or columns are collinear.)
+
+\subsection*{(b)}
+\[
+  L_W(\bbeta) = (\by - \bX\bbeta)^\top\bW(\by - \bX\bbeta) = \by^\top\bW\by - 2\bbeta^\top\bX^\top\bW\by + \bbeta^\top\bX^\top\bW\bX\bbeta,
+\]
+using $\bW^\top = \bW$ to combine the cross terms. Then
+\[
+  \frac{\partial L_W}{\partial\bbeta} = -2\bX^\top\bW\by + 2\bX^\top\bW\bX\bbeta = \bm 0
+  \;\Longrightarrow\;
+  \boxed{\bhbeta^{\text{WLS}} = (\bX^\top\bW\bX)^{-1}\bX^\top\bW\by.}
+\]
+The Hessian $2\bX^\top\bW\bX$ is positive definite (full column rank and $w_i > 0$), so this is the unique minimum; $\bW = \bm I$ recovers OLS.
+Equivalently, with $\tilde\by = \bW^{1/2}\by$ and $\tilde\bX = \bW^{1/2}\bX$, $L_W(\bbeta) = \norm{\tilde\by - \tilde\bX\bbeta}^2$ and the OLS formula on $(\tilde\bX,\tilde\by)$ gives the same result.
+
+\subsection*{(c)}
+Write $\bm A = (\bX^\top\bW\bX)^{-1}\bX^\top\bW$, so $\bhbeta^{\text{WLS}} = \bm A\by$ and $\bm A\bX = \bm I$.
+\[
+  \E[\bhbeta^{\text{WLS}}] = \bm A(\bX\bbeta + \E[\beps]) = \bbeta,
+\]
+\[
+  \Var(\bhbeta^{\text{WLS}}) = \bm A\Var(\beps)\bm A^\top
+  = \sigma^2(\bX^\top\bW\bX)^{-1}\bX^\top\bW\,\bW^{-1}\,\bW\bX(\bX^\top\bW\bX)^{-1}
+  = \boxed{\sigma^2(\bX^\top\bW\bX)^{-1}}.
+\]
+\textbf{Why $w_i\propto 1/\Var(\varepsilon_i)$:} after transforming by $\bW^{1/2}$, the errors $\tilde\beps = \bW^{1/2}\beps$ have $\Var(\tilde\beps) = \sigma^2\bm I$, i.e.\ the transformed model satisfies the OLS assumptions. By the Gauss--Markov theorem OLS on the transformed data, i.e.\ WLS, is then the best linear unbiased estimator. Intuitively, noisy observations (large variance) get small weight and precise observations get large weight. (Actuarial example: exposure weights.)
+
+% ---------------------------------------------------------------------------
+\section*{Question 5}
+
+\subsection*{(a)}
+With $f_k(\bx) = (2\pi)^{-p/2}\abs{\bSigma}^{-1/2}\exp\bigl(-\tfrac12(\bx-\bmu_k)^\top\bSigma^{-1}(\bx-\bmu_k)\bigr)$, Bayes' theorem gives
+\[
+  p_k(\bx) = \Prob(Y = k\mid\bX = \bx) = \frac{\pi_k f_k(\bx)}{\sum_{l=1}^K\pi_l f_l(\bx)} .
+\]
+The Bayes classifier assigns $\bx$ to $\argmax_k p_k(\bx)$. The denominator does not depend on $k$, so it suffices to maximise
+\begin{align*}
+  \log\bigl(\pi_k f_k(\bx)\bigr)
+  &= \log\pi_k - \tfrac p2\log(2\pi) - \tfrac12\log\abs{\bSigma} - \tfrac12\bx^\top\bSigma^{-1}\bx + \bx^\top\bSigma^{-1}\bmu_k - \tfrac12\bmu_k^\top\bSigma^{-1}\bmu_k .
+\end{align*}
+Dropping the terms that are the same for every $k$:
+\[
+  \boxed{\;\delta_k(\bx) = \bx^\top\bSigma^{-1}\bmu_k - \tfrac12\bmu_k^\top\bSigma^{-1}\bmu_k + \log\pi_k,
+  \qquad \hat Y = \argmax_k\delta_k(\bx).\;}
+\]
+$\delta_k$ is linear in $\bx$, and the boundary $\{\delta_k = \delta_l\}$ is the hyperplane
+$\bx^\top\bSigma^{-1}(\bmu_k - \bmu_l) = \tfrac12(\bmu_k+\bmu_l)^\top\bSigma^{-1}(\bmu_k-\bmu_l) - \log(\pi_k/\pi_l)$.
+
+\subsection*{(b)}
+The terms $-\tfrac12\log\abs{\bSigma}$ and, crucially, the \emph{quadratic} term $-\tfrac12\bx^\top\bSigma^{-1}\bx$ are common to all classes \emph{only because} $\bSigma$ does not depend on $k$. That is why they cancel in the comparison and the discriminant is linear.
+
+With class-specific $\bSigma_k$ (QDA) they no longer cancel:
+\[
+  \delta_k(\bx) = -\tfrac12(\bx-\bmu_k)^\top\bSigma_k^{-1}(\bx-\bmu_k) - \tfrac12\log\abs{\bSigma_k} + \log\pi_k,
+\]
+which is quadratic in $\bx$, giving quadratic decision boundaries.
+
+\textbf{Parameters:} LDA estimates one covariance matrix, $p(p+1)/2$ parameters; QDA estimates $K\,p(p+1)/2$. (E.g.\ $p = 50$, $K = 3$: $1275$ versus $3825$.)
+
+\textbf{Bias--variance:} LDA is less flexible, so it has lower variance but is biased if the covariances really differ. QDA is more flexible (lower bias) but has much higher variance. LDA is preferable when $n$ is small relative to $p$ or the covariances are similar; QDA when $n$ is large or the equal-covariance assumption is clearly violated.
+
+\subsection*{(c)}
+With $n_k$ the number of training observations in class $k$:
+\[
+  \hat\pi_k = \frac{n_k}{n},
+  \qquad
+  \hat\bmu_k = \frac{1}{n_k}\sum_{i:\,y_i = k}\bx_i,
+  \qquad
+  \hat\bSigma = \frac{1}{n-K}\sum_{k=1}^K\sum_{i:\,y_i = k}(\bx_i - \hat\bmu_k)(\bx_i - \hat\bmu_k)^\top .
+\]
+Plugging these into $\delta_k$ gives $\hat\delta_k(\bx)$.
+The pooled estimate uses all $n$ observations to estimate the single shared $\bSigma$.
+\textbf{Why $n - K$:} within class $k$, $\E\bigl[\sum_{i:\,y_i=k}(\bx_i - \hat\bmu_k)(\bx_i - \hat\bmu_k)^\top\bigr] = (n_k - 1)\bSigma$, because estimating $\bmu_k$ uses up one degree of freedom (as in the usual sample variance with $n-1$). Summing over classes gives $(n - K)\bSigma$, so dividing by $n - K$ makes $\hat\bSigma$ unbiased.
+
+\subsection*{(d)}
+\[
+  \log\frac{\Prob(Y=1\mid\bx)}{\Prob(Y=2\mid\bx)} = \log\frac{\pi_1 f_1(\bx)}{\pi_2 f_2(\bx)} = \delta_1(\bx) - \delta_2(\bx) = \beta_0 + \bbeta^\top\bx,
+\]
+with
+\[
+  \bbeta = \bSigma^{-1}(\bmu_1 - \bmu_2),
+  \qquad
+  \beta_0 = \log\frac{\pi_1}{\pi_2} - \tfrac12(\bmu_1 + \bmu_2)^\top\bSigma^{-1}(\bmu_1 - \bmu_2),
+\]
+which is linear in $\bx$.
+
+\textbf{Difference:} logistic regression assumes the same linear log-odds but estimates $(\beta_0,\bbeta)$ by maximising the \emph{conditional} likelihood of $Y$ given $\bX$, without any assumption on the distribution of $\bX$. LDA estimates them through the \emph{generative} Gaussian model (plug-in estimates of $\pi_k$, $\bmu_k$, $\bSigma$).
+
+\textbf{When to prefer which:}
+\begin{itemize}[nosep]
+  \item If the Gaussian equal-covariance model holds, LDA uses more information and is more efficient (lower variance), especially for small $n$. It is also stable when the classes are well separated, where the logistic MLE can be unstable or fail to exist.
+  \item If $\bX$ is far from Gaussian (heavy tails, outliers, qualitative predictors), logistic regression is more robust (simulation scenario 3 in the lecture: $t$-distributed predictors).
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\section*{Question 6}
+
+\subsection*{(a)}
+\[
+  \Var\Bigl(\frac1B\sum_{b=1}^B T_b\Bigr) = \frac{1}{B^2}\Bigl[\sum_b\Var(T_b) + \sum_{b\neq b'}\Cov(T_b,T_{b'})\Bigr]
+  = \frac{1}{B^2}\bigl[B\sigma^2 + B(B-1)\rho\sigma^2\bigr]
+  = \boxed{\rho\sigma^2 + \frac{1-\rho}{B}\sigma^2}.
+\]
+\begin{itemize}[nosep]
+  \item \textbf{Bagging:} a deep tree has low bias but high variance $\sigma^2$. Averaging $B$ bootstrap trees makes the second term vanish as $B$ grows, so the variance drops to $\rho\sigma^2$ (independent trees, $\rho=0$, would give $\sigma^2/B$). The bias is unchanged by averaging.
+  \item \textbf{Random forest:} bagged trees are strongly correlated because they all split on the same strong predictors, so $\rho\sigma^2$ remains large. A random forest considers only a random subset of $m < p$ predictors at each split. This decorrelates the trees (smaller $\rho$) without increasing the variance of each tree much, so the forest reduces variance further. With $m = p$ it reduces to bagging.
+\end{itemize}
+
+\subsection*{(b)}
+A bootstrap sample consists of $n$ independent draws with replacement. Observation $i$ is missed in each draw with probability $1 - 1/n$, so
+\[
+  \Prob(\text{obs.\ } i\text{ not in the bootstrap sample}) = \Bigl(1 - \frac1n\Bigr)^n \xrightarrow{n\to\infty} e^{-1}\approx 0.368,
+\]
+since $n\log(1 - 1/n) = -1 + O(1/n)$. So each bootstrap sample leaves out roughly one third of the data, and about $B/e$ of the $B$ trees did not use observation $i$.
+
+\textbf{OOB error:} for each $i$, predict $y_i$ by averaging (regression) or majority vote (classification) over only those trees whose bootstrap sample did \emph{not} contain $i$, giving $\hat f^{\text{oob}}(\bx_i)$. Then
+\[
+  \mathrm{OOB\ MSE} = \frac1n\sum_{i=1}^n\bigl(y_i - \hat f^{\text{oob}}(\bx_i)\bigr)^2
+  \quad\text{or}\quad
+  \frac1n\sum_{i=1}^n\ind\{y_i\neq\hat f^{\text{oob}}(\bx_i)\}.
+\]
+It is a valid estimate of the test error because every prediction is made by trees that never saw that observation, exactly like a held-out validation set. It comes for free (no refitting), and for large $B$ it is essentially equivalent to LOOCV.
+
+% ---------------------------------------------------------------------------
+\section*{Question 7}
+
+Let $\bm A = \bX^\top\bX$. Deleting row $i$ gives $\bX_{[i]}^\top\bX_{[i]} = \bm A - \bx_i\bx_i^\top$ and $\bX_{[i]}^\top\by_{[i]} = \bX^\top\by - \bx_i y_i$.
+By Sherman--Morrison with $\bx_i^\top\bm A^{-1}\bx_i = h_i$,
+\[
+  (\bm A - \bx_i\bx_i^\top)^{-1} = \bm A^{-1} + \frac{\bm A^{-1}\bx_i\bx_i^\top\bm A^{-1}}{1 - h_i}.
+\]
+Therefore, using $\bm A^{-1}\bX^\top\by = \bhbeta$ and $\bx_i^\top\bhbeta = \hat y_i$,
+\begin{align*}
+  \bhbeta_{[i]}
+  &= \Bigl(\bm A^{-1} + \frac{\bm A^{-1}\bx_i\bx_i^\top\bm A^{-1}}{1-h_i}\Bigr)(\bX^\top\by - \bx_i y_i) \\
+  &= \bhbeta - \bm A^{-1}\bx_i y_i + \frac{\bm A^{-1}\bx_i}{1-h_i}\bigl(\hat y_i - h_i y_i\bigr) \\
+  &= \bhbeta - \frac{\bm A^{-1}\bx_i}{1-h_i}\bigl[y_i(1-h_i) - \hat y_i + h_i y_i\bigr]
+   = \bhbeta - \frac{\bm A^{-1}\bx_i\, e_i}{1-h_i}.
+\end{align*}
+Then
+\[
+  e_{[i]} = y_i - \bx_i^\top\bhbeta_{[i]} = y_i - \hat y_i + \frac{\bx_i^\top\bm A^{-1}\bx_i\,e_i}{1-h_i}
+  = e_i + \frac{h_i e_i}{1-h_i} = \boxed{\frac{e_i}{1-h_i}},
+\]
+and so $\mathrm{CV}_{(n)} = \frac1n\sum_i e_{[i]}^2 = \frac1n\sum_i\bigl(\frac{y_i - \hat y_i}{1-h_i}\bigr)^2$.
+
+\textbf{Why useful:} LOOCV normally needs $n$ model fits. For least squares (and any linear smoother $\hat\by = \bm H\by$) a \emph{single} fit on all data gives the residuals $e_i$ and leverages $h_i$, and hence the exact LOOCV error. High-leverage points ($h_i$ close to $1$) have small training residuals but large prediction errors, and the factor $1/(1-h_i)$ inflates them accordingly.
+
+% ---------------------------------------------------------------------------
+\section*{Question 8}
+
+\subsection*{(a)}
+At iteration $m$, with current fit $\hat F_{m-1}$, the working response is the \textbf{negative functional gradient} of the loss evaluated at the current fit:
+\[
+  r_{im} = -\frac{\partial L(y_i, F(\bx_i))}{\partial F(\bx_i)}\Big|_{F(\bx_i) = \hat F_{m-1}(\bx_i)},\qquad i=1,\dots,n .
+\]
+A regression tree is then fitted to $\{(\bx_i, r_{im})\}$ by least squares.
+\begin{itemize}[nosep]
+  \item Squared loss $\frac12(y-F)^2$: $\partial L/\partial F = -(y - F)$, so $r_{im} = y_i - \hat F_{m-1}(\bx_i)$, the ordinary residual.
+  \item Absolute loss $\abs{y - F}$: $\partial L/\partial F = -\sign(y - F)$, so $r_{im} = \sign\bigl(y_i - \hat F_{m-1}(\bx_i)\bigr)$, only the sign of the residual (robust to outliers).
+  \item Logistic loss: $\partial L/\partial F = -\bigl(y - \frac{e^F}{1+e^F}\bigr)$, so $r_{im} = y_i - p_i$ with $p_i = 1/(1+e^{-\hat F_{m-1}(\bx_i)})$.
+\end{itemize}
+
+\subsection*{(b)}
+$f_0 = \argmin_\gamma\frac12\sum_i(y_i - \gamma)^2$: setting $-\sum_i(y_i - \gamma) = 0$ gives $\hat f_0 = \bar y$.
+
+At step $m$ the working response is the residual $r_{im} = y_i - \hat F_{m-1}(\bx_i)$ by (a). Moreover
+\[
+  \sum_{i=1}^n L\bigl(y_i, \hat F_{m-1}(\bx_i) + T(\bx_i)\bigr) = \frac12\sum_{i=1}^n\bigl(r_{im} - T(\bx_i)\bigr)^2,
+\]
+so finding the best tree to add is exactly fitting a regression tree to the current residuals (forward stagewise additive modelling with squared loss).
+The update is $\hat F_m = \hat F_{m-1} + \eta\,\hat f_m$; then new residuals are computed and the procedure repeats.
+
+\textbf{Terminal node values:} minimising $\sum_{\bx_i\in R_k}(r_{im} - c)^2$ over $c$ gives $c_k$ equal to the mean of the residuals $r_{im}$ in region $R_k$.
+For squared loss, the least squares fit and the \enquote{adjusted} constant
+\[
+  \argmin_c\sum_{\bx_i\in R_k}L\bigl(y_i, \hat F_{m-1}(\bx_i) + c\bigr)
+\]
+coincide.
+
+\subsection*{(c)}
+With $p_i = 1/(1+e^{-\bx_i^\top\bbeta})$, the log-likelihood is $\ell(\bbeta) = \sum_i\bigl[y_i\bx_i^\top\bbeta - \log(1+e^{\bx_i^\top\bbeta})\bigr]$, and
+\[
+  \nabla\ell = \sum_i(y_i - p_i)\bx_i = \bX^\top(\by - \bp),
+  \qquad
+  \bm H = -\sum_i p_i(1-p_i)\bx_i\bx_i^\top = -\bX^\top\bW\bX,
+\]
+with $\bW = \diag\bigl(p_1(1-p_1),\dots,p_n(1-p_n)\bigr)$ evaluated at $\bbeta^{\text{old}}$.
+The Newton step is
+\begin{align*}
+  \bbeta^{\text{new}} &= \bbeta^{\text{old}} - \bm H^{-1}\nabla\ell
+  = \bbeta^{\text{old}} + (\bX^\top\bW\bX)^{-1}\bX^\top(\by - \bp) \\
+  &= (\bX^\top\bW\bX)^{-1}\bigl[\bX^\top\bW\bX\bbeta^{\text{old}} + \bX^\top\bW\bW^{-1}(\by - \bp)\bigr]
+  = (\bX^\top\bW\bX)^{-1}\bX^\top\bW\bz,
+\end{align*}
+\[
+  \boxed{\;\bz = \bX\bbeta^{\text{old}} + \bW^{-1}(\by - \bp),\qquad z_i = \bx_i^\top\bbeta^{\text{old}} + \frac{y_i - p_i}{p_i(1-p_i)}.\;}
+\]
+Each Newton step is a weighted least squares regression (Question 4(b)) of the working response $\bz$ on $\bX$ with weights $p_i(1-p_i)$; iterating gives \emph{iteratively reweighted least squares} (IRLS).
+The working response is the current linear predictor plus a Newton correction $(y_i - p_i)/(p_i(1-p_i))$. This is the same Newton step that gives the leaf values $\sum_{R_k}(y_i-p_i)/\sum_{R_k}p_i(1-p_i)$ in gradient boosting for classification.
+
+\end{document}

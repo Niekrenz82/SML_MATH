@@ -1,0 +1,222 @@
+% !TEX program = pdflatex
+% !TEX TS-program = pdflatex
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------------------
+% Encoding, language and typography
+% ---------------------------------------------------------------------------
+\usepackage[T1]{fontenc}        % proper 8-bit font encoding
+\usepackage{lmodern}            % scalable Latin Modern fonts
+\usepackage[english]{babel}     % language rules (hyphenation, also used by spell checkers)
+\usepackage{csquotes}           % correct quotation marks: \enquote{...}
+\usepackage{microtype}          % better justification and spacing
+\usepackage{setspace}           % line spacing control
+\setstretch{1.1}
+
+% ---------------------------------------------------------------------------
+% Page layout and headers
+% ---------------------------------------------------------------------------
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{MATH 4432 --- Practice Final Exam 2}
+\fancyfoot[C]{\thepage\ of \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+
+% ---------------------------------------------------------------------------
+% Mathematics
+% ---------------------------------------------------------------------------
+\usepackage{amsmath}            % core math environments
+\usepackage{amssymb}            % extra symbols (\mathbb, \nexists, ...)
+\usepackage{amsfonts}
+\usepackage{mathtools}          % fixes and extensions to amsmath
+\usepackage{bm}                 % bold math symbols: \bm{\beta}
+\usepackage{dsfont}             % indicator function \mathds{1}
+
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\Bias}{Bias}
+\DeclareMathOperator{\argmin}{arg\,min}
+\DeclareMathOperator{\argmax}{arg\,max}
+\DeclareMathOperator{\sign}{sign}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\median}{median}
+\DeclareMathOperator{\RSS}{RSS}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\bX}{\bm{X}}
+\newcommand{\bx}{\bm{x}}
+\newcommand{\by}{\bm{y}}
+\newcommand{\bbeta}{\bm{\beta}}
+\newcommand{\bhbeta}{\hat{\bm{\beta}}}
+\newcommand{\beps}{\bm{\varepsilon}}
+\newcommand{\ind}{\mathds{1}}
+
+% ---------------------------------------------------------------------------
+% Figures, tables, lists
+% ---------------------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{booktabs}           % professional tables
+\usepackage{enumitem}           % customizable lists
+
+% True/False answer labels
+\newcommand{\True}{\textbf{TRUE}}
+\newcommand{\False}{\textbf{FALSE}}
+
+% ---------------------------------------------------------------------------
+% Boxes and exam layout
+% ---------------------------------------------------------------------------
+\usepackage[most]{tcolorbox}
+\newtcolorbox{frontbox}{colback=white, colframe=black, boxrule=0.6pt, sharp corners}
+\newcommand{\mk}[1]{\hfill(#1 marks)}
+\newcommand{\hint}[1]{\par\smallskip\noindent(\textit{Hint:} #1)}
+\newcommand{\question}[2]{\bigskip\noindent\textbf{#1.}\ (#2 marks)\par\smallskip}
+
+% ---------------------------------------------------------------------------
+% Hyperlinks and cross-references (load last)
+% ---------------------------------------------------------------------------
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\hypersetup{
+  pdftitle={MATH 4432 Practice Final Exam 2},
+  pdfsubject={Statistical Machine Learning}
+}
+
+% ===========================================================================
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries Practice Final Exam 2}\\[0.4em]
+  {\large MATH 4432 Statistical Machine Learning}\\[0.3em]
+  Time allowed: 3 hours \qquad Total marks: 100
+\end{center}
+
+\begin{frontbox}
+INSTRUCTIONS:
+\begin{enumerate}[nosep]
+  \item Answer \underline{ALL} of the following questions.
+  \item The full mark for this examination is \underline{100}.
+  \item Answers \underline{without sufficient explanations/steps} receive no or partial marks.
+  \item \textbf{Closed book and each student should work on the final exam questions independently.}
+\end{enumerate}
+\smallskip
+\emph{Practice paper written in the format of the Fall 2025 final. Each question has a hint; full solutions are in \texttt{Practice\_Exam\_2\_Solutions.pdf}.}
+\end{frontbox}
+
+% ===========================================================================
+\question{1}{10}
+
+Suppose $Y = f(X) + \epsilon$, where $\epsilon$ has mean zero and variance $\sigma^2$ and is independent of $X$.
+We observe training data $(x_1,y_1),\dots,(x_n,y_n)$, where we treat the inputs $x_i$ as fixed and the errors $\epsilon_i$ as independent.
+K-nearest neighbours (KNN) regression predicts at a point $x_0$ by
+\[
+  \hat f(x_0) = \frac1K\sum_{l\in\mathcal N_0} y_l ,
+\]
+where $\mathcal N_0$ contains the indices of the $K$ training inputs closest to $x_0$.
+
+\begin{enumerate}[label=(\alph*)]
+  \item For a new observation $Y_0 = f(x_0) + \epsilon_0$, derive the expected test error $\E\bigl[(Y_0 - \hat f(x_0))^2\bigr]$ and identify the irreducible error, the squared bias and the variance. \mk{7}
+  \item Explain how the choice of $K$ affects the bias and the variance. Why does KNN perform poorly when the number of predictors $p$ is large? \mk{3}
+\end{enumerate}
+
+\hint{the neighbourhood $\mathcal N_0$ depends only on the fixed inputs, not on the $y_l$. Write $y_l = f(x_l) + \epsilon_l$, then add and subtract $\E[\hat f(x_0)]$ as in the bias--variance derivation of Lecture 1.}
+
+% ===========================================================================
+\question{2}{10}
+
+\begin{enumerate}[label=(\alph*)]
+  \item Find the optimal solution of $\min_w\ \tfrac12(z - w)^2 + \lambda_1\abs{w} + \tfrac{\lambda_2}{2}w^2$, where $z$ is a known scalar, $\lambda_1 > 0$ and $\lambda_2 \ge 0$. \mk{5}
+  \item Suppose we have collected a data set $\{\bx_i, y_i\}_{i=1,\dots,n}$ with $\bx_i\in\R^p$, where $\by$ is centred and the columns of the design matrix are standardised so that $\sum_{i=1}^n x_{ij}^2 = 1$. Consider the elastic net
+  \[
+    \min_{\beta_1,\dots,\beta_p}\ \frac12\sum_{i=1}^n\Bigl(y_i - \sum_{j=1}^p x_{ij}\beta_j\Bigr)^2 + \lambda_1\sum_{j=1}^p\abs{\beta_j} + \frac{\lambda_2}{2}\sum_{j=1}^p\beta_j^2 .
+  \]
+  Derive the coordinate descent algorithm to optimise $\{\beta_1,\dots,\beta_p\}$. What do you get for $\lambda_2 = 0$ and for $\lambda_1 = 0$? \mk{5}
+\end{enumerate}
+
+\hint{in (a), treat the cases $w>0$, $w<0$ and $w=0$ as for soft-thresholding; the $\ell_2$ term only changes the denominator. In (b), with $\sum_i x_{ij}^2 = 1$ the coordinate loss is $\frac12(z_j - \beta_j)^2 + \text{const}$, where $z_j = \sum_i x_{ij}r_i^{(j)}$ and $r_i^{(j)}$ is the partial residual.}
+
+% ===========================================================================
+\question{3}{10}
+
+An e-mail filter classifies messages as spam ($S$) or not spam ($H$). A priori, $40\%$ of all e-mails are spam.
+The word \enquote{free} appears in $50\%$ of spam e-mails and in $10\%$ of non-spam e-mails. The word \enquote{meeting} appears in $5\%$ of spam e-mails and in $30\%$ of non-spam e-mails.
+
+\begin{enumerate}[label=(\alph*)]
+  \item An e-mail contains the word \enquote{free}. What is the probability that it is spam? \mk{3}
+  \item An e-mail contains both \enquote{free} and \enquote{meeting}. Assuming the two words occur conditionally independently given the class, what is the probability that it is spam? \mk{4}
+  \item Explain the meaning of the conditional independence assumption in (b). Describe a situation in which it fails and what goes wrong in the computed probability. \mk{3}
+\end{enumerate}
+
+\hint{Bayes' theorem with the sum rule in the denominator. In (b), multiply the word probabilities within each class. For (c), think of two words that almost always appear together, and of the two witnesses who talk to each other.}
+
+% ===========================================================================
+\question{4}{15}
+
+\begin{enumerate}[label=(\alph*)]
+  \item Consider the linear model $\by = \bX\bbeta + \beps$ with $\bX\in\R^{n\times p}$ of full column rank and $\beps\sim\mathcal N(\bm 0, \sigma^2\bm I)$. Derive the maximum likelihood estimates of $\bbeta$ and $\sigma^2$. Is the MLE of $\sigma^2$ unbiased? \mk{5}
+  \item Let $U_1,\dots,U_n$ be independent samples from the uniform distribution $U[0,\theta]$ with $\theta > 0$ unknown, and let $M = \max_i U_i$.
+  Derive the distribution function and the density of $M$, and compute $\E[M]$.
+  Derive the maximum likelihood estimate of $\theta$, determine whether it is unbiased, and if not, construct an unbiased estimator based on $M$.
+  Finally, find the limiting distribution of $n(1 - M/\theta)$ as $n\to\infty$. \mk{10}
+\end{enumerate}
+
+\hint{in (a), for fixed $\sigma^2$ maximising over $\bbeta$ is minimising the RSS; for the bias, use $\mathrm{RSS} = \beps^\top(\bm I - \bm H)\beps$ and $\tr(\bm H) = p$. In (b), $\{M\le x\}$ is the event that all $U_i\le x$. The likelihood is $\theta^{-n}\ind\{\theta\ge M\}$, so do not just set a derivative to zero. For the limit, use $(1 - t/n)^n\to e^{-t}$.}
+
+% ===========================================================================
+\question{5}{20}
+
+Given a data set $\mathcal D = \{\bx_i, y_i\}_{i=1}^n$ with $\bx_i\in\R^p$ and $y_i\in\R$, we fit $F(\bx) = f_0 + \sum_{m=1}^M f_m(\bx)$ by gradient boosting with regression trees $f_m$ and the absolute loss $L(y, F) = \abs{y - F}$.
+
+\begin{enumerate}[label=(\alph*)]
+  \item Estimate $f_0$ and justify your result. \mk{5}
+  \item Describe the algorithm to construct $f_m(\bx)$ based on the gradient boosting method. Give the working response and explain how the values in the terminal nodes should be chosen. \mk{5}
+  \item In stochastic gradient boosting, each tree is fitted to a random subsample (e.g.\ $50\%$) of the training data. Explain why this often improves the test error compared with using all data at every iteration. \mk{5}
+  \item Describe forward stagewise linear regression (boosting with a linear model) with step size $\varepsilon$. Explain its relation to the Lasso, and in what sense boosting with shrinkage is a regularised method. \mk{5}
+\end{enumerate}
+
+\hint{in (a), the derivative of $\sum_i\abs{y_i - \gamma}$ counts the observations below minus those above $\gamma$. In (b), take the negative gradient of $\abs{y - F}$ with respect to $F$; the leaf values should minimise the original loss within each region. For (c), think of bagging. For (d), recall the $\varepsilon$-stagewise algorithm on the \enquote{Lasso and Boosting} slide.}
+
+% ===========================================================================
+\question{6}{10}
+
+\begin{enumerate}[label=(\alph*)]
+  \item Describe how a regression tree is grown by recursive binary splitting: what criterion is minimised at each split, and why is the procedure called greedy? A student suggests stopping the growth as soon as the best split reduces the RSS by less than a threshold $h$. Why is this not a good strategy? \mk{5}
+  \item Describe cost complexity pruning: give the criterion, explain the role of the tuning parameter $\alpha$, and describe how $\alpha$ is chosen. \mk{5}
+\end{enumerate}
+
+\hint{these are conceptual questions. You don't need to prove anything. For (a), think of a split that only helps in combination with a later split. For (b), compare $\alpha$ with $\lambda$ in the Lasso.}
+
+% ===========================================================================
+\question{7}{10}
+
+Consider the regression model $y_i = \beta_0 + \sum_{j=1}^p x_{ij}\beta_j + \epsilon_i$ with $\epsilon_i\overset{\text{iid}}{\sim}\mathcal N(0,\sigma^2)$, $\sigma^2$ known, and a flat prior on $\beta_0$.
+
+\begin{enumerate}[label=(\alph*)]
+  \item Suppose $\beta_1,\dots,\beta_p$ are a priori independent $\mathcal N(0,\tau^2)$. Show that the posterior mode of $\bbeta$ is the ridge regression estimate, and find the corresponding $\lambda$. \mk{5}
+  \item Suppose instead $\beta_1,\dots,\beta_p$ are a priori independent with the Laplace density $p(\beta) = \frac{1}{2b}\exp(-\abs{\beta}/b)$. Show that the posterior mode is the Lasso estimate and find $\lambda$. Explain why the Lasso produces coefficients that are exactly zero while ridge regression does not. \mk{5}
+\end{enumerate}
+
+\hint{the posterior is proportional to likelihood $\times$ prior, so the posterior mode minimises the negative log-posterior. Multiply it by $2\sigma^2$ to get the usual penalised least squares form. For exact zeros, look at the one-dimensional problem or at the shape of the two constraint regions.}
+
+% ===========================================================================
+\question{8}{15}
+
+\begin{enumerate}[label=(\alph*)]
+  \item Describe best subset selection and forward stepwise selection. How many models does each fit when there are $p$ predictors? Which of them can be used when $p > n$, and what is the main drawback of forward stepwise selection? \mk{5}
+  \item In the final step of both methods, a single model is chosen among $\mathcal M_0,\dots,\mathcal M_p$. Explain why the training RSS or $R^2$ cannot be used for this step. Give the definitions of AIC and BIC and explain which criterion tends to select smaller models, and for which sample sizes. \mk{5}
+  \item Compare the validation set approach, leave-one-out cross-validation and $K$-fold cross-validation (e.g.\ $K = 5$ or $10$) as estimators of the test error, in terms of bias, variance and computational cost. \mk{5}
+\end{enumerate}
+
+\hint{in (a), count $\sum_k\binom pk$ and $1 + \sum_{k=0}^{p-1}(p-k)$. In (b), what happens to the training RSS when a predictor is added? Compare the penalties $2d$ and $d\log n$. In (c), think about how large the training sets are and how similar they are to each other.}
+
+\begin{center}--- END ---\end{center}
+
+\end{document}

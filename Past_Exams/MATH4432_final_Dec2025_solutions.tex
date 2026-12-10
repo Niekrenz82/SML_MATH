@@ -1,0 +1,581 @@
+% !TEX program = pdflatex
+% !TEX TS-program = pdflatex
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------------------
+% Encoding, language and typography
+% ---------------------------------------------------------------------------
+\usepackage[T1]{fontenc}        % proper 8-bit font encoding
+\usepackage{lmodern}            % scalable Latin Modern fonts
+\usepackage[english]{babel}     % language rules (hyphenation, also used by spell checkers)
+\usepackage{csquotes}           % correct quotation marks: \enquote{...}
+\usepackage{microtype}          % better justification and spacing
+\usepackage{setspace}           % line spacing control
+\setstretch{1.1}
+
+% ---------------------------------------------------------------------------
+% Page layout and headers
+% ---------------------------------------------------------------------------
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{MATH 4432 --- Final Exam Fall 2025: Solutions}
+\fancyfoot[C]{\thepage\ of \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+
+% ---------------------------------------------------------------------------
+% Mathematics
+% ---------------------------------------------------------------------------
+\usepackage{amsmath}            % core math environments
+\usepackage{amssymb}            % extra symbols (\mathbb, \nexists, ...)
+\usepackage{amsfonts}
+\usepackage{mathtools}          % fixes and extensions to amsmath
+\usepackage{bm}                 % bold math symbols: \bm{\beta}
+\usepackage{dsfont}             % indicator function \mathds{1}
+
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\Bias}{Bias}
+\DeclareMathOperator{\argmin}{arg\,min}
+\DeclareMathOperator{\argmax}{arg\,max}
+\DeclareMathOperator{\sign}{sign}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\bX}{\bm{X}}
+\newcommand{\bx}{\bm{x}}
+\newcommand{\by}{\bm{y}}
+\newcommand{\bbeta}{\bm{\beta}}
+\newcommand{\bhbeta}{\hat{\bm{\beta}}}
+\newcommand{\bmu}{\bm{\mu}}
+\newcommand{\ind}{\mathds{1}}
+
+% ---------------------------------------------------------------------------
+% Figures, tables, lists
+% ---------------------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{booktabs}           % professional tables
+\usepackage{enumitem}           % customizable lists
+
+% True/False answer labels
+\newcommand{\True}{\textbf{TRUE}}
+\newcommand{\False}{\textbf{FALSE}}
+
+% ---------------------------------------------------------------------------
+% Boxes
+% ---------------------------------------------------------------------------
+\usepackage[most]{tcolorbox}
+\newtcolorbox{qbox}{colback=gray!6, colframe=gray!55!black, boxrule=0.4pt,
+  left=6pt, right=6pt, top=4pt, bottom=4pt, breakable}
+\newtcolorbox{keybox}[1][Key point]{colback=yellow!8, colframe=yellow!50!black,
+  fonttitle=\bfseries, title={#1}, breakable}
+
+% ---------------------------------------------------------------------------
+% Hyperlinks and cross-references (load last)
+% ---------------------------------------------------------------------------
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\hypersetup{
+  pdftitle={MATH 4432 Final Exam Fall 2025 --- Solutions},
+  pdfsubject={Statistical Machine Learning}
+}
+
+% ===========================================================================
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries Final Exam Fall 2025 --- Solutions}\\[0.4em]
+  {\large MATH 4432 Statistical Machine Learning}\\[0.3em]
+  Closed book, 3 hours, 100 marks
+\end{center}
+
+\medskip
+
+\noindent Each question is restated in a grey box, followed by a full solution.
+Notation follows the lecture slides.
+
+\tableofcontents
+
+% ===========================================================================
+\section*{Question 1 (10 marks): Bias--variance trade-off}
+\addcontentsline{toc}{section}{Question 1: Bias--variance trade-off}
+
+\begin{qbox}
+  $Y = f(X) + \epsilon$ with $\epsilon$ independent of $X$, $\E[\epsilon]=0$.
+  Explain the bias--variance trade-off; mathematically define the bias and variance terms.
+\end{qbox}
+
+\paragraph{Setup.}
+Let $\mathcal{D}$ be a random training set drawn from the same distribution as the data, and let $\hat f(x;\mathcal{D})$ be the fit obtained from $\mathcal{D}$.
+Take a fixed test point $x_0$ with a new response $Y_0 = f(x_0) + \epsilon_0$, where $\epsilon_0$ is independent of $\mathcal{D}$, $\E[\epsilon_0]=0$, $\Var(\epsilon_0)=\sigma^2$.
+The quantity we care about is the expected test error at $x_0$, averaged over training sets:
+\[
+  \E_{\mathcal{D},\epsilon_0}\bigl[(Y_0 - \hat f(x_0;\mathcal{D}))^2\bigr].
+\]
+
+\paragraph{Definitions.}
+\begin{align*}
+  \Bias\bigl[\hat f(x_0)\bigr] &= \E_{\mathcal{D}}\bigl[\hat f(x_0;\mathcal{D})\bigr] - f(x_0), \\
+  \Var\bigl[\hat f(x_0)\bigr] &= \E_{\mathcal{D}}\Bigl[\bigl(\hat f(x_0;\mathcal{D}) - \E_{\mathcal{D}}[\hat f(x_0;\mathcal{D})]\bigr)^2\Bigr].
+\end{align*}
+The bias is the systematic error from approximating the (possibly very complicated) true $f$ by the chosen model class.
+The variance measures how much $\hat f$ would change if it were estimated from a different training set.
+
+\paragraph{Decomposition.}
+Write $\bar f(x_0) = \E_{\mathcal{D}}[\hat f(x_0;\mathcal{D})]$. Then
+\begin{align*}
+  Y_0 - \hat f(x_0;\mathcal{D})
+  = \epsilon_0 + \bigl(f(x_0) - \bar f(x_0)\bigr) + \bigl(\bar f(x_0) - \hat f(x_0;\mathcal{D})\bigr).
+\end{align*}
+Square and take expectations.
+All cross terms vanish: $\epsilon_0$ is independent of $\mathcal{D}$ with mean zero, and $\E_{\mathcal{D}}[\bar f(x_0) - \hat f(x_0;\mathcal{D})] = 0$ while $f(x_0)-\bar f(x_0)$ is a constant. Hence
+\[
+  \boxed{\;
+  \E\bigl[(Y_0 - \hat f(x_0;\mathcal{D}))^2\bigr]
+  = \underbrace{\sigma^2}_{\text{irreducible}}
+  + \underbrace{\bigl[\Bias(\hat f(x_0))\bigr]^2}_{\text{squared bias}}
+  + \underbrace{\Var(\hat f(x_0))}_{\text{variance}}.
+  \;}
+\]
+(Equivalently, as on the slides, $\E_{\mathcal{D}}[(f(x_0)-\hat f(x_0;\mathcal{D}))^2] = \text{Bias}^2 + \text{Variance}$; adding $\sigma^2$ gives the test error.)
+
+\paragraph{The trade-off.}
+\begin{itemize}
+  \item $\sigma^2$ cannot be reduced by any method; it is a lower bound for the test error.
+  \item A \textbf{simple, inflexible} model (e.g.\ linear regression, KNN with large $K$, heavily penalised ridge) changes little between training sets: \emph{low variance}, but if $f$ is not of that simple form it has \emph{high bias}.
+  \item A \textbf{flexible} model (e.g.\ a deep tree, KNN with $K=1$, a rough spline) can follow $f$ closely: \emph{low bias}, but it also follows the noise in the particular training set: \emph{high variance} (overfitting).
+  \item As flexibility increases, the squared bias decreases and the variance increases. The test MSE is therefore typically U-shaped, while the training MSE decreases monotonically.
+        The best model balances the two, i.e.\ minimises bias$^2$ $+$ variance. In practice that point is located by estimating the test error, e.g.\ with cross-validation.
+\end{itemize}
+
+% ===========================================================================
+\section*{Question 2 (10 marks): Non-negative garrote by coordinate descent}
+\addcontentsline{toc}{section}{Question 2: Non-negative garrote by coordinate descent}
+
+\subsection*{(a) (5 marks)}
+
+\begin{qbox}
+  Find the optimal solution of $\min_w 0.5(y - cw)^2 + w$ subject to $w \ge 0$, where $y$ and $c\neq 0$ are known scalars.
+\end{qbox}
+
+Let $g(w) = \tfrac12(y-cw)^2 + w = \tfrac12 c^2 w^2 - (cy - 1)\,w + \tfrac12 y^2$.
+Since $g''(w) = c^2 > 0$, $g$ is strictly convex, so the constrained minimiser is unique.
+
+\emph{Unconstrained minimiser:} $g'(w) = c^2 w - (cy - 1) = 0 \Rightarrow w^\ast = (cy-1)/c^2$.
+
+\emph{Constraint:}
+\begin{itemize}
+  \item If $cy > 1$, then $w^\ast > 0$ is feasible, so $\hat w = w^\ast$.
+  \item If $cy \le 1$, then $g'(w) = c^2 w + (1 - cy) \ge 0$ for all $w\ge 0$, so $g$ is non-decreasing on $[0,\infty)$ and the minimum is at $\hat w = 0$.
+        (KKT: $g'(0) = 1 - cy \ge 0$ is exactly the condition for the boundary point to be optimal.)
+\end{itemize}
+Therefore
+\[
+  \boxed{\;\hat w = \frac{(cy - 1)_+}{c^2}, \qquad (u)_+ = \max(u,0).\;}
+\]
+This is a one-sided soft-thresholding: the linear penalty shifts the unconstrained solution $y/c$ down by $1/c^2$ and the constraint truncates it at zero.
+
+\subsection*{(b) (5 marks)}
+
+\begin{qbox}
+  Derive the coordinate descent algorithm for
+  $\displaystyle\min_{w_1,\dots,w_p}\ \frac{1}{2n}\sum_{i=1}^n\Bigl(y_i - \sum_{j=1}^p x_{ij} w_j \beta_j\Bigr)^2 + \lambda\sum_{j=1}^p w_j$ subject to $w_j\ge 0$, with $\beta_j$ known and $\lambda>0$.
+\end{qbox}
+
+\paragraph{Why coordinate descent works.}
+The objective is $g(\bm w) + \sum_j h_j(w_j)$ with $g$ a convex, differentiable quadratic, and $h_j(w_j) = \lambda w_j + \iota_{[0,\infty)}(w_j)$ convex and separable (the constraint is written as an indicator).
+For this structure, a point that is optimal along every coordinate is a global minimiser, so cycling through exact one-coordinate updates converges to the solution.
+
+\paragraph{One-coordinate problem.}
+Fix all $w_k$, $k\ne j$, and define the partial residual
+\[
+  r_i^{(j)} = y_i - \sum_{k\ne j} x_{ik} w_k \beta_k .
+\]
+With $z_{ij} = x_{ij}\beta_j$ the problem in $w_j$ is
+\[
+  \min_{w_j\ge 0}\ \frac{1}{2n}\sum_{i=1}^n \bigl(r_i^{(j)} - z_{ij} w_j\bigr)^2 + \lambda w_j .
+\]
+Multiplying by $n$ (which does not change the minimiser):
+\[
+  \min_{w_j\ge 0}\ \tfrac12 a_j w_j^2 - b_j w_j + n\lambda\, w_j + \text{const},
+  \qquad
+  a_j = \beta_j^2 \sum_{i=1}^n x_{ij}^2,
+  \quad
+  b_j = \beta_j \sum_{i=1}^n x_{ij} r_i^{(j)} .
+\]
+This is exactly the problem of part (a) (a convex quadratic plus a linear penalty on $w\ge 0$), so by the same argument
+\[
+  \boxed{\;
+  w_j \leftarrow \frac{\bigl(b_j - n\lambda\bigr)_+}{a_j}
+  = \frac{\Bigl(\beta_j\sum_{i=1}^n x_{ij} r_i^{(j)} - n\lambda\Bigr)_+}{\beta_j^2\sum_{i=1}^n x_{ij}^2}.
+  \;}
+\]
+(If $\beta_j = 0$, $w_j$ does not affect the fit and the penalty forces $w_j = 0$.)
+If the columns are standardised ($\sum_i x_{ij}^2 = 1$), this is the non-negative garrote update from the slides with threshold $n\lambda$ because of the $1/(2n)$ scaling.
+
+\paragraph{Algorithm.}
+\begin{enumerate}
+  \item Initialise $w_j = 0$ (or $w_j = 1$, i.e.\ start at the least squares fit) for all $j$.
+  \item Repeat until the change in $\bm w$ (or in the objective) is below a tolerance: for $j = 1, \dots, p$,
+        \begin{enumerate}[label=(\roman*)]
+          \item compute $r_i^{(j)} = y_i - \sum_{k\ne j} x_{ik} w_k \beta_k$ using the most recent values of $w_k$;
+          \item update $w_j$ with the boxed formula.
+        \end{enumerate}
+\end{enumerate}
+Each update cannot increase the objective, which is bounded below by $0$, so the objective values converge; by the separability argument above the limit is the global minimum.
+
+% ===========================================================================
+\section*{Question 3 (10 marks): Three boxes}
+\addcontentsline{toc}{section}{Question 3: Three boxes}
+
+\begin{qbox}
+  Box A: 2 red. Box B: 1 red, 1 green. Box C: 2 green.
+  A box is chosen at random and one ball is drawn without replacement; it is red.
+  A second ball is drawn from the same box. What is the probability that it is red?
+\end{qbox}
+
+Let $A, B, C$ denote the chosen box, each with prior probability $1/3$, and let $R_1, R_2$ be the events that the first and second draws are red.
+
+\paragraph{Likelihoods of the first draw.}
+$\Prob(R_1\mid A) = 1$, $\Prob(R_1\mid B) = 1/2$, $\Prob(R_1\mid C) = 0$.
+By the sum rule,
+\[
+  \Prob(R_1) = \tfrac13\cdot 1 + \tfrac13\cdot\tfrac12 + \tfrac13\cdot 0 = \tfrac12 .
+\]
+
+\paragraph{Posterior over boxes (Bayes' theorem).}
+\[
+  \Prob(A\mid R_1) = \frac{\tfrac13\cdot 1}{\tfrac12} = \frac23,
+  \qquad
+  \Prob(B\mid R_1) = \frac{\tfrac13\cdot\tfrac12}{\tfrac12} = \frac13,
+  \qquad
+  \Prob(C\mid R_1) = 0 .
+\]
+
+\paragraph{Second draw (without replacement).}
+In box A the remaining ball is red, so $\Prob(R_2\mid A, R_1) = 1$.
+In box B the remaining ball is green, so $\Prob(R_2\mid B, R_1) = 0$.
+Hence
+\[
+  \Prob(R_2\mid R_1)
+  = \Prob(R_2\mid A,R_1)\Prob(A\mid R_1) + \Prob(R_2\mid B,R_1)\Prob(B\mid R_1)
+  = 1\cdot\tfrac23 + 0\cdot\tfrac13
+  = \boxed{\tfrac23}.
+\]
+Check: $\Prob(R_1\cap R_2) = \Prob(A) = 1/3$, so $\Prob(R_2\mid R_1) = (1/3)/(1/2) = 2/3$.
+(The intuitive answer $1/2$ is wrong: observing a red ball makes box A twice as likely as box B.)
+
+% ===========================================================================
+\section*{Question 4 (15 marks): Maximum likelihood}
+\addcontentsline{toc}{section}{Question 4: Maximum likelihood}
+
+\subsection*{(a) (5 marks)}
+
+\begin{qbox}
+  $\bx_1,\dots,\bx_n \overset{\text{iid}}{\sim}\mathcal N(\bmu, \sigma^2\bm I)$ in $\R^p$. Derive the MLE of $\bmu$ and $\sigma^2$.
+\end{qbox}
+
+The density is $f(\bx) = (2\pi\sigma^2)^{-p/2}\exp\bigl(-\norm{\bx-\bmu}^2/(2\sigma^2)\bigr)$, because $\abs{\sigma^2\bm I} = \sigma^{2p}$.
+By independence the log-likelihood is
+\[
+  \ell(\bmu,\sigma^2) = -\frac{np}{2}\log(2\pi) - \frac{np}{2}\log\sigma^2 - \frac{1}{2\sigma^2}\sum_{i=1}^n\norm{\bx_i - \bmu}^2 .
+\]
+\emph{Mean:}
+\[
+  \frac{\partial\ell}{\partial\bmu} = \frac{1}{\sigma^2}\sum_{i=1}^n(\bx_i - \bmu) = \bm 0
+  \quad\Longrightarrow\quad
+  \boxed{\hat\bmu = \bar\bx = \frac1n\sum_{i=1}^n \bx_i.}
+\]
+(This maximises $\ell$ for every $\sigma^2$, since $\sum_i\norm{\bx_i-\bmu}^2 = \sum_i\norm{\bx_i-\bar\bx}^2 + n\norm{\bar\bx-\bmu}^2$.)
+
+\emph{Variance:} with $\bmu = \bar\bx$ plugged in,
+\[
+  \frac{\partial\ell}{\partial\sigma^2} = -\frac{np}{2\sigma^2} + \frac{1}{2\sigma^4}\sum_{i=1}^n\norm{\bx_i-\bar\bx}^2 = 0
+  \quad\Longrightarrow\quad
+  \boxed{\hat\sigma^2 = \frac{1}{np}\sum_{i=1}^n\norm{\bx_i - \bar\bx}^2 = \frac{1}{np}\sum_{i=1}^n\sum_{j=1}^p (x_{ij}-\bar x_j)^2.}
+\]
+The derivative is positive for $\sigma^2 < \hat\sigma^2$ and negative above, so this is the maximum.
+Note the factor $np$: all $np$ coordinates share the same variance $\sigma^2$.
+
+\subsection*{(b) (10 marks)}
+
+\begin{qbox}
+  $x_1,\dots,x_n \overset{\text{iid}}{\sim} U[a,b]$. Derive the MLEs of $a$ and $b$.
+\end{qbox}
+
+\paragraph{Likelihood.}
+The density is $f(x) = \frac{1}{b-a}\ind\{a\le x\le b\}$, so
+\[
+  L(a,b) = \prod_{i=1}^n \frac{1}{b-a}\ind\{a\le x_i\le b\}
+  = (b-a)^{-n}\,\ind\{a \le x_{(1)}\}\,\ind\{b \ge x_{(n)}\},
+\]
+where $x_{(1)} = \min_i x_i$ and $x_{(n)} = \max_i x_i$.
+The product of indicators is $1$ exactly when \emph{all} observations lie in $[a,b]$, i.e.\ when $a\le x_{(1)}$ and $b\ge x_{(n)}$.
+
+\paragraph{Maximisation.}
+Setting derivatives to zero does not work here: the support depends on the parameters and $L$ is not differentiable at the optimum.
+Instead:
+\begin{itemize}
+  \item If $a > x_{(1)}$ or $b < x_{(n)}$, then $L(a,b) = 0$.
+  \item On the feasible set $\{a\le x_{(1)},\ b\ge x_{(n)}\}$, $L(a,b) = (b-a)^{-n}$ is strictly decreasing in the length $b-a$: $\partial\log L/\partial b = -n/(b-a) < 0$ and $\partial\log L/\partial a = n/(b-a) > 0$.
+        So we want $b$ as small as possible and $a$ as large as possible.
+  \item The smallest feasible $b$ is $x_{(n)}$ and the largest feasible $a$ is $x_{(1)}$, giving the shortest interval that contains all data.
+\end{itemize}
+Therefore
+\[
+  \boxed{\;\hat a_{\text{MLE}} = x_{(1)} = \min_i x_i, \qquad \hat b_{\text{MLE}} = x_{(n)} = \max_i x_i, \;}
+  \qquad L(\hat a,\hat b) = \bigl(x_{(n)}-x_{(1)}\bigr)^{-n}.
+\]
+
+\paragraph{Properties (for full marks it helps to comment).}
+With $F(x) = (x-a)/(b-a)$ on $[a,b]$:
+\[
+  \Prob(x_{(n)}\le x) = \Bigl(\frac{x-a}{b-a}\Bigr)^n,
+  \qquad
+  \Prob(x_{(1)} > x) = \Bigl(\frac{b-x}{b-a}\Bigr)^n ,
+\]
+so $(x_{(n)}-a)/(b-a)\sim\mathrm{Beta}(n,1)$ and $(x_{(1)}-a)/(b-a)\sim\mathrm{Beta}(1,n)$, which gives
+\[
+  \E[x_{(n)}] = b - \frac{b-a}{n+1},
+  \qquad
+  \E[x_{(1)}] = a + \frac{b-a}{n+1}.
+\]
+Both MLEs are biased \emph{inwards} (the sample range always underestimates $b-a$), but the bias is $O(1/n)$, so they are consistent.
+Unbiased versions are
+\[
+  \tilde a = \frac{n\,x_{(1)} - x_{(n)}}{n-1},
+  \qquad
+  \tilde b = \frac{n\,x_{(n)} - x_{(1)}}{n-1},
+\]
+e.g.\ $\E[n x_{(1)} - x_{(n)}] = na + \frac{n(b-a)}{n+1} - b + \frac{b-a}{n+1} = (n-1)a$.
+
+% ===========================================================================
+\section*{Question 5 (20 marks): Gradient boosting for logistic regression}
+\addcontentsline{toc}{section}{Question 5: Gradient boosting for logistic regression}
+
+\begin{qbox}
+  $y_i\in\{0,1\}$, $\log\frac{P(y_i=1\mid\bx_i)}{P(y_i=0\mid\bx_i)} = F(\bx_i)$ with $F(\bx) = f_0 + \sum_{m=1}^M f_m(\bx)$, $f_0$ a scalar and $f_m$ regression trees.
+\end{qbox}
+
+\paragraph{Loss.}
+With $p_i = P(y_i = 1\mid\bx_i) = 1/(1+e^{-F(\bx_i)})$, the negative log-likelihood (binomial deviance up to the factor $2/n$ used on the slides, which does not change any minimiser) is
+\[
+  L(y_i, F(\bx_i)) = -\bigl[y_i F(\bx_i) - \log\bigl(1 + e^{F(\bx_i)}\bigr)\bigr],
+  \qquad
+  \frac{\partial L}{\partial F} = -(y_i - p_i),
+  \qquad
+  \frac{\partial^2 L}{\partial F^2} = p_i(1-p_i).
+\]
+
+\subsection*{(a) (5 marks): Estimate $f_0$}
+
+$f_0$ is the best constant model: $\hat f_0 = \argmin_{\gamma}\sum_{i=1}^n L(y_i,\gamma)$.
+With $p(\gamma) = 1/(1+e^{-\gamma})$,
+\[
+  \frac{d}{d\gamma}\sum_{i=1}^n L(y_i,\gamma) = -\sum_{i=1}^n\bigl(y_i - p(\gamma)\bigr) = 0
+  \quad\Longrightarrow\quad
+  p(\gamma) = \bar y = \frac1n\sum_{i=1}^n y_i .
+\]
+Inverting the logistic function,
+\[
+  \boxed{\;\hat f_0 = \log\frac{\bar y}{1-\bar y} = \log\frac{\sum_i y_i}{\sum_i (1-y_i)}\;}
+\]
+i.e.\ the log-odds of the overall proportion of class 1.
+\emph{Justification:} the second derivative $n\,p(\gamma)(1-p(\gamma)) > 0$, so the objective is strictly convex and this stationary point is the unique minimiser (it exists if $0<\bar y<1$).
+It is also the MLE of an intercept-only logistic regression, and it is the natural starting point: before any trees are added, every observation gets the same fitted probability $\bar y$.
+
+\subsection*{(b) (5 marks): Gradient boosting algorithm}
+
+Set $\hat F_0(\bx) = \hat f_0$. For $m = 1, \dots, M$:
+\begin{enumerate}
+  \item \textbf{Working response.} Compute the current probabilities $p_i = 1/(1+e^{-\hat F_{m-1}(\bx_i)})$ and the negative functional gradient
+        \[
+          r_{im} = -g_{im} = -\frac{\partial L(y_i, F)}{\partial F}\Big|_{F = \hat F_{m-1}(\bx_i)} = y_i - p_i .
+        \]
+  \item \textbf{Fit a tree.} Fit a regression tree with $K$ terminal nodes to the pairs $\{(\bx_i, r_{im})\}_{i=1}^n$ by least squares, $\min\sum_i (r_{im} - T(\bx_i))^2$, using recursive binary splitting.
+        This gives regions $R_{1m},\dots,R_{Km}$. (Stochastic version: use a random subsample of the data.)
+  \item \textbf{Adjust the leaf values.} In each region, minimise the original loss:
+        \[
+          c_{km} = \argmin_c \sum_{\bx_i\in R_{km}} L\bigl(y_i, \hat F_{m-1}(\bx_i) + c\bigr).
+        \]
+        One Newton step from $c=0$ (gradient $-\sum(y_i-p_i)$, Hessian $\sum p_i(1-p_i)$) gives
+        \[
+          c_{km} = \frac{\sum_{\bx_i\in R_{km}}(y_i - p_i)}{\sum_{\bx_i\in R_{km}} p_i(1-p_i)} .
+        \]
+  \item \textbf{Update.} $\hat f_m(\bx) = \sum_{k=1}^K c_{km}\ind\{\bx\in R_{km}\}$ and $\hat F_m(\bx) = \hat F_{m-1}(\bx) + \eta\,\hat f_m(\bx)$.
+\end{enumerate}
+Output $\hat F_M(\bx)$ and the probability $\hat P(y=1\mid\bx) = 1/(1+e^{-\hat F_M(\bx)})$; classify to class 1 if it exceeds $0.5$ (or another threshold).
+
+\subsection*{(c) (5 marks): Why approximate $-g_i$ by a tree?}
+
+The negative gradient $-\bm g = (-g_1,\dots,-g_n)^\top$ is only a \emph{vector in $\R^n$}: it tells us how to change $F$ at the $n$ training points.
+It is not a function of $\bx$, so:
+\begin{itemize}
+  \item \textbf{No prediction at new points.} At a new $\bx$ we do not know $y$, so the gradient there is unknown. We need a direction $f_m(\bx)$ that is defined on the whole input space. Fitting a tree to $\{(\bx_i, -g_i)\}$ \emph{generalises} the gradient from the training points to all $\bx$.
+  \item \textbf{Overfitting.} Moving $F(\bx_i)$ along $-g_i$ directly is unconstrained steepest descent in $\R^n$; it drives the training loss to its minimum (for logistic loss, $F(\bx_i)\to\pm\infty$) and simply memorises the training labels.
+        Restricting the step to a tree forces observations with similar $\bx$ to receive the same update, which is a form of regularisation.
+  \item \textbf{Projection view.} The least-squares tree is the member of the class of $K$-leaf trees closest to $-\bm g$, i.e.\ the steepest-descent direction \emph{within the model class}. Boosting is gradient descent in function space, constrained to the span of trees.
+\end{itemize}
+
+\subsection*{(d) (5 marks): Why a small learning rate $\eta$?}
+
+\begin{itemize}
+  \item The tree is fit to the gradient, which is only a \emph{local, first-order} description of the loss, and it is fit to noisy working responses. Taking the full step $\eta=1$ trusts each tree too much; the model fits the training data very quickly and overfits.
+  \item A small $\eta$ (shrinkage) makes learning slow: each tree only makes a small correction, later trees can correct earlier mistakes, and the fit follows a smooth regularisation path.
+        With shrinkage, forward stagewise fitting mimics an $L_1$ (lasso) penalty on the weights (slides: Lasso and Boosting); without it, it is closer to aggressive $L_0$-type selection.
+  \item Empirically (Boston Housing example on the slides) smaller shrinkage gives lower test error.
+  \item The price is computational: a smaller $\eta$ needs more trees $M$. $\eta$ and $M$ trade off and $M$ is chosen by cross-validation or early stopping on validation data.
+\end{itemize}
+
+% ===========================================================================
+\section*{Question 6 (10 marks): Random forest}
+\addcontentsline{toc}{section}{Question 6: Random forest}
+
+\paragraph{Key fact.}
+If the $B$ trees are identically distributed with variance $\sigma^2$ and pairwise correlation $\rho>0$,
+\[
+  \Var\Bigl(\frac1B\sum_{b=1}^B T_b(\bx)\Bigr) = \rho\sigma^2 + \frac{1-\rho}{B}\sigma^2 \;\xrightarrow{B\to\infty}\; \rho\sigma^2 .
+\]
+Averaging removes the second term but not the first, and it does not change the bias of a single tree.
+
+\subsection*{(a) (5 marks): $mtry = 1$ and $mtry = p$}
+
+\begin{itemize}
+  \item \textbf{$mtry = p$ (= bagging).} Every split may use every predictor, so if a few predictors are strong, all trees split on them near the top and look alike. The trees are \emph{highly correlated} ($\rho$ large), so the variance of the forest stays near $\rho\sigma^2$: averaging gives little variance reduction.
+  \item \textbf{$mtry = 1$.} The split variable is chosen completely at random. Trees are nearly uncorrelated, but each tree is \emph{weak}: many splits are on irrelevant/noise variables (especially when only a few of the $p$ predictors matter), so each tree has \emph{high bias} (and high variance). Averaging cannot remove bias, so the forest is inaccurate.
+  \item \textbf{Default.} $\sqrt p$ or $p/3$ balances the two effects: trees are decorrelated enough for averaging to help, while each tree still has a good chance of splitting on the important predictors.
+\end{itemize}
+
+\subsection*{(b) (5 marks): Why larger trees?}
+
+Bagging and random forests reduce error by \emph{averaging}, which reduces variance but leaves bias unchanged: $\E[\frac1B\sum_b T_b] = \E[T_b]$.
+\begin{itemize}
+  \item A large (deep, unpruned) tree has \emph{low bias but high variance}. Averaging removes much of the variance, leaving a model with low bias and moderate variance.
+  \item A small tree has \emph{high bias and low variance}. There is little variance to remove, and the bias stays, so the average is still a biased, underfitting model.
+\end{itemize}
+So the base learners should be low-bias learners; overfitting of individual trees is fixed by averaging.
+(Boosting is the opposite: it reduces bias sequentially and therefore uses small trees.)
+
+% ===========================================================================
+\section*{Question 7 (10 marks): Degrees of freedom of ridge regression}
+\addcontentsline{toc}{section}{Question 7: Degrees of freedom of ridge regression}
+
+\begin{qbox}
+  $\displaystyle\min_{\beta_0,\bbeta}\ \frac{1}{2n}\sum_{i=1}^n\Bigl(y_i - \beta_0 - \sum_{j=1}^p x_{ij}\beta_j\Bigr)^2 + \lambda\sum_{j=1}^p\beta_j^2$. What is the degree of freedom for a given $\lambda$?
+\end{qbox}
+
+\paragraph{Definition.}
+For $y_i = f(\bx_i) + \epsilon_i$ with $\Var(\epsilon_i) = \sigma^2$, the degrees of freedom of a fitting procedure with fitted values $\hat y_i$ are
+\[
+  \mathrm{df} = \frac{1}{\sigma^2}\sum_{i=1}^n\Cov(\hat y_i, y_i).
+\]
+For a \emph{linear smoother} $\hat\by = \bm H\by$ with $\bm H$ not depending on $\by$: $\Cov(\hat\by,\by) = \bm H\,\Var(\by) = \sigma^2\bm H$, hence $\mathrm{df} = \tr(\bm H)$.
+
+\paragraph{Solve the ridge problem.}
+The intercept is not penalised. Setting $\partial/\partial\beta_0 = 0$ gives $\hat\beta_0 = \bar y - \bar\bx^\top\bhbeta$.
+Substituting, the problem becomes ridge on centred data $\tilde\bX = \bX - \bm 1\bar\bx^\top$, $\tilde\by = \by - \bar y\bm 1$:
+\[
+  \min_{\bbeta}\ \frac{1}{2n}\norm{\tilde\by - \tilde\bX\bbeta}^2 + \lambda\norm{\bbeta}^2 .
+\]
+Setting the gradient to zero:
+\[
+  -\frac1n\tilde\bX^\top(\tilde\by - \tilde\bX\bbeta) + 2\lambda\bbeta = \bm 0
+  \quad\Longrightarrow\quad
+  \bhbeta = \bigl(\tilde\bX^\top\tilde\bX + 2n\lambda\,\bm I\bigr)^{-1}\tilde\bX^\top\tilde\by .
+\]
+(Note the effective penalty $2n\lambda$ because of the $1/(2n)$ scaling.)
+Since $\tilde\bX^\top\bm 1 = \bm 0$, $\tilde\bX^\top\tilde\by = \tilde\bX^\top\by$, and the fitted values are
+\[
+  \hat\by = \hat\beta_0\bm 1 + \bX\bhbeta = \bar y\bm 1 + \tilde\bX\bhbeta
+  = \underbrace{\Bigl[\tfrac1n\bm 1\bm 1^\top + \tilde\bX\bigl(\tilde\bX^\top\tilde\bX + 2n\lambda\bm I\bigr)^{-1}\tilde\bX^\top\Bigr]}_{\bm H_\lambda}\by .
+\]
+
+\paragraph{Trace.}
+Let $\tilde\bX = \bm U\bm D\bm V^\top$ be the (thin) SVD with singular values $d_1,\dots,d_p$.
+Then
+\[
+  \tilde\bX(\tilde\bX^\top\tilde\bX + 2n\lambda\bm I)^{-1}\tilde\bX^\top = \bm U\,\diag\Bigl(\frac{d_j^2}{d_j^2+2n\lambda}\Bigr)\bm U^\top,
+  \qquad
+  \tr\bigl(\tfrac1n\bm 1\bm 1^\top\bigr) = 1 .
+\]
+Therefore
+\[
+  \boxed{\;
+  \mathrm{df}(\lambda) = \tr(\bm H_\lambda) = 1 + \sum_{j=1}^p\frac{d_j^2}{d_j^2 + 2n\lambda}
+  \;}
+\]
+where the $1$ is the intercept (drop it if only the penalised coefficients are counted).
+
+\paragraph{Checks.}
+Each term lies in $[0,1)$ for $\lambda>0$, so $\mathrm{df}$ is not an integer and decreases in $\lambda$:
+$\lambda = 0$ gives $1 + \operatorname{rank}(\tilde\bX)$ ($= p+1$ for full column rank: ordinary least squares), and $\lambda\to\infty$ gives $1$ (intercept only).
+Directions in predictor space with small variance (small $d_j$) are shrunk most and contribute least to the degrees of freedom.
+
+% ===========================================================================
+\section*{Question 8 (15 marks): Lasso, tuning and prediction error}
+\addcontentsline{toc}{section}{Question 8: Lasso, tuning and prediction error}
+
+\begin{qbox}
+  $\displaystyle\min_{\beta_0,\bbeta}\ \frac{1}{2n}\sum_{i=1}^n\Bigl(y_i - \beta_0 - \sum_{j=1}^p x_{ij}\beta_j\Bigr)^2 + \lambda\sum_{j=1}^p\abs{\beta_j}$.
+\end{qbox}
+
+\subsection*{(a) (5 marks): Smallest $\lambda$ with all $\hat\beta_j(\lambda) = 0$}
+
+With $\sum_i x_{ij} = 0$, the intercept solves $\hat\beta_0 = \bar y$ for every $\bbeta$ (setting $\partial/\partial\beta_0 = 0$).
+Fix $\beta_k$, $k\neq j$, and let $r_i = y_i - \bar y - \sum_{k\ne j}x_{ik}\beta_k$. The one-coordinate problem is, using $\sum_i x_{ij}^2 = 1$,
+\[
+  \frac{1}{2n}\sum_{i=1}^n(r_i - x_{ij}\beta_j)^2 + \lambda\abs{\beta_j}
+  = \frac{1}{2n}\beta_j^2 - \frac{1}{n} z_j\beta_j + \lambda\abs{\beta_j} + \text{const},
+  \qquad z_j = \sum_{i=1}^n x_{ij} r_i ,
+\]
+whose minimiser is $\hat\beta_j = S(z_j, n\lambda) = \sign(z_j)(\abs{z_j} - n\lambda)_+$.
+
+Now check whether $\bbeta = \bm 0$ is the solution. At $\bbeta=\bm 0$, $r_i = y_i - \bar y$ and $z_j = \sum_i x_{ij}(y_i - \bar y) = \sum_i x_{ij}y_i$.
+The update leaves $\beta_j = 0$ iff $\abs{z_j}\le n\lambda$.
+Because the problem is convex, $\bm 0$ is optimal iff this holds for every $j$ (these are exactly the KKT/subgradient conditions $\abs{\frac1n\bm x_j^\top(\by - \bar y\bm 1)}\le\lambda$). Hence
+\[
+  \boxed{\;
+  \lambda_{\max} = \frac1n\max_{1\le j\le p}\Bigl\lvert\sum_{i=1}^n x_{ij} y_i\Bigr\rvert
+  \;}
+\]
+For $\lambda\ge\lambda_{\max}$ all $\hat\beta_j = 0$; for $\lambda<\lambda_{\max}$ the KKT condition fails for the maximising $j$, so at least one coefficient is non-zero.
+This $\lambda_{\max}$ is where the lasso path (e.g.\ in \texttt{glmnet}) starts.
+
+\subsection*{(b) (5 marks): Choosing $\lambda$ with 10-fold CV}
+
+\begin{enumerate}
+  \item For each $l = 1,\dots,100$, average the fold errors:
+        \[
+          \mathrm{CV}(\lambda_l) = \frac{1}{10}\sum_{k=1}^{10} e_{k,l}
+        \]
+        (or weight fold $k$ by $n_k/n$ if the folds have unequal sizes).
+  \item Choose $\lambda^\ast = \lambda_{l^\ast}$ with $l^\ast = \argmin_l \mathrm{CV}(\lambda_l)$.
+  \item Optional \emph{one-standard-error rule}: compute $\mathrm{SE}(\lambda_l) = \mathrm{sd}_k(e_{k,l})/\sqrt{10}$ and choose the largest $\lambda_l$ (sparsest model) with $\mathrm{CV}(\lambda_l)\le\mathrm{CV}(\lambda_{l^\ast}) + \mathrm{SE}(\lambda_{l^\ast})$.
+  \item Refit the lasso on the full training data with $\lambda^\ast$.
+\end{enumerate}
+The same fold split must be used for all $\lambda_l$, so that the curves are comparable.
+
+\subsection*{(c) (5 marks): Is the training error a good estimate of the prediction error?}
+
+\textbf{No.}
+\begin{itemize}
+  \item $\frac{1}{2n}\sum_{i\in\mathcal D}(y_i - \hat\beta_0 - \bx_i^\top\bhbeta)^2$ is the \emph{training} error: $\bhbeta$ was fitted to these same $y_i$, so the fit has adapted to their noise. The training error is an \emph{optimistic} (downward-biased) estimate of the test error; the optimism grows with the model's flexibility (df).
+  \item In addition, $\lambda^\ast$ was itself selected using the training data.
+  \item (Minor: with the factor $\frac{1}{2n}$ it is half of the MSE, so it is on the wrong scale too.)
+\end{itemize}
+\textbf{Better approximations:}
+\begin{itemize}
+  \item Error on an independent \emph{test set} that was used neither for fitting nor for choosing $\lambda$: $\frac{1}{n_{\text{test}}}\sum_{i\in\text{test}}(y_i - \hat\beta_0 - \bx_i^\top\bhbeta)^2$. This is unbiased for the prediction error.
+  \item If no test set is available, the cross-validated error at the selected value, $\mathrm{CV}(\lambda^\ast) = \frac1{10}\sum_k e_{k,l^\ast}$: each $e_{k,l}$ is computed on data not used for fitting. It is slightly optimistic because $\lambda^\ast$ minimises it; \emph{nested CV} (an outer CV loop around the whole tuning procedure) removes this selection bias.
+\end{itemize}
+
+\end{document}

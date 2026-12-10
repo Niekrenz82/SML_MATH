@@ -1,0 +1,630 @@
+% !TEX program = pdflatex
+% !TEX TS-program = pdflatex
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------------------
+% Encoding, language and typography
+% ---------------------------------------------------------------------------
+\usepackage[T1]{fontenc}        % proper 8-bit font encoding
+\usepackage{lmodern}            % scalable Latin Modern fonts
+\usepackage[english]{babel}     % language rules (hyphenation, also used by spell checkers)
+\usepackage{csquotes}           % correct quotation marks: \enquote{...}
+\usepackage{microtype}          % better justification and spacing
+\usepackage{setspace}           % line spacing control
+\setstretch{1.1}
+
+% ---------------------------------------------------------------------------
+% Page layout and headers
+% ---------------------------------------------------------------------------
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{MATH 4432 --- Exam Prep}
+\fancyhead[R]{\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage\ of \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+
+% ---------------------------------------------------------------------------
+% Mathematics
+% ---------------------------------------------------------------------------
+\usepackage{amsmath}            % core math environments
+\usepackage{amssymb}            % extra symbols (\mathbb, \nexists, ...)
+\usepackage{amsfonts}
+\usepackage{mathtools}          % fixes and extensions to amsmath
+\usepackage{bm}                 % bold math symbols: \bm{\beta}
+\usepackage{dsfont}             % indicator function \mathds{1}
+
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\Bias}{Bias}
+\DeclareMathOperator{\argmin}{arg\,min}
+\DeclareMathOperator{\argmax}{arg\,max}
+\DeclareMathOperator{\sign}{sign}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\RSS}{RSS}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\bX}{\bm{X}}
+\newcommand{\bx}{\bm{x}}
+\newcommand{\by}{\bm{y}}
+\newcommand{\bW}{\bm{W}}
+\newcommand{\bbeta}{\bm{\beta}}
+\newcommand{\bhbeta}{\hat{\bm{\beta}}}
+\newcommand{\beps}{\bm{\varepsilon}}
+\newcommand{\bmu}{\bm{\mu}}
+\newcommand{\bSigma}{\bm{\Sigma}}
+\newcommand{\ind}{\mathds{1}}
+
+% ---------------------------------------------------------------------------
+% Figures, tables, lists
+% ---------------------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{booktabs}           % professional tables
+\usepackage{enumitem}           % customizable lists
+\usepackage{array}
+
+% True/False answer labels
+\newcommand{\True}{\textbf{TRUE}}
+\newcommand{\False}{\textbf{FALSE}}
+
+% ---------------------------------------------------------------------------
+% Coloured boxes (replace the Notion callouts)
+% ---------------------------------------------------------------------------
+\usepackage[most]{tcolorbox}
+\newtcolorbox{keybox}[1][Key point]{%
+  colback=yellow!8, colframe=yellow!50!black, fonttitle=\bfseries,
+  title={#1}, breakable}
+\newtcolorbox{warnbox}[1][Watch out]{%
+  colback=red!5, colframe=red!60!black, fonttitle=\bfseries,
+  title={#1}, breakable}
+\newtcolorbox{asidebox}[1][Aside]{%
+  colback=gray!5, colframe=gray!60!black, fonttitle=\bfseries,
+  title={#1}, breakable}
+
+% ---------------------------------------------------------------------------
+% Hyperlinks and cross-references (load last)
+% ---------------------------------------------------------------------------
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\hypersetup{
+  pdftitle={Exam Prep --- Topics Mentioned by Prof.\ Yang},
+  pdfsubject={Statistical Machine Learning},
+  pdfkeywords={OLS, weighted least squares, lasso, ROC, LDA, order statistics}
+}
+
+% ===========================================================================
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries Exam Prep --- Topics Mentioned by Prof.\ Yang}\\[0.4em]
+  {\large MATH 4432 Statistical Machine Learning}\\[0.3em]
+  Final exam: closed book, 80\%
+\end{center}
+
+\bigskip
+
+\begin{keybox}[Topics Prof.\ Yang has said can be on the final exam]
+  Be able to derive these from scratch.
+  \begin{itemize}[nosep]
+    \item Closed-form \textbf{weighted OLS} estimator (\cref{sec:wls}).
+    \item \textbf{OLS} estimator by differentiating squared loss and setting it to zero (\cref{sec:ols}).
+    \item \textbf{TPR, FPR, TNR, FNR} and the confusion matrix, as counts and as probabilities (\cref{sec:classeval}).
+    \item How to build the \textbf{ROC curve}, and its relation to \textbf{tuning}: one model and one ROC curve per tuning parameter value (\cref{sec:roc,sec:roctuning}).
+    \item \textbf{LDA}, and the assumption that all classes share the \textbf{same covariance matrix} (\cref{sec:lda}).
+    \item The \textbf{working response} for a given loss function; there will be a question on this (\cref{sec:working}).
+  \end{itemize}
+\end{keybox}
+
+\tableofcontents
+\newpage
+
+% ===========================================================================
+\section{Least squares estimators}
+\label{sec:ls}
+
+\subsection*{Setup and notation}
+
+Data $(\bx_i, y_i)$, $i = 1,\dots,n$.
+Design matrix $\bX \in \R^{n \times p}$ (first column of ones if there is an intercept), response $\by \in \R^n$, coefficients $\bbeta \in \R^p$:
+\[
+  \by = \bX\bbeta + \beps .
+\]
+Two matrix-calculus rules are all you need (with $\bm{A}$ symmetric):
+\[
+  \frac{\partial}{\partial \bbeta}\bigl(\bm{a}^\top \bbeta\bigr) = \bm{a},
+  \qquad
+  \frac{\partial}{\partial \bbeta}\bigl(\bbeta^\top \bm{A} \bbeta\bigr) = 2\bm{A}\bbeta .
+\]
+
+% ---------------------------------------------------------------------------
+\subsection{OLS: derivative of squared loss equal to zero}
+\label{sec:ols}
+
+\paragraph{Loss (residual sum of squares).}
+\begin{align*}
+  \RSS(\bbeta)
+  &= \sum_{i=1}^n \bigl(y_i - \bx_i^\top \bbeta\bigr)^2
+   = (\by - \bX\bbeta)^\top(\by - \bX\bbeta) \\
+  &= \by^\top\by - 2\bbeta^\top\bX^\top\by + \bbeta^\top\bX^\top\bX\bbeta .
+\end{align*}
+The two cross terms are scalars and transposes of each other, so they combine to $-2\bbeta^\top\bX^\top\by$.
+
+\paragraph{Differentiate and set to zero.}
+\begin{align*}
+  \frac{\partial \RSS}{\partial \bbeta}
+  &= -2\bX^\top\by + 2\bX^\top\bX\bbeta = -2\bX^\top(\by - \bX\bbeta) \overset{!}{=} \bm{0} \\
+  \Longrightarrow\quad \bX^\top\bX\,\bhbeta &= \bX^\top\by \qquad \text{(normal equations)} \\
+  \Longrightarrow\quad \bhbeta^{\text{OLS}} &= \bigl(\bX^\top\bX\bigr)^{-1}\bX^\top\by .
+\end{align*}
+
+\paragraph{Is it a minimum?}
+The Hessian is $\partial^2 \RSS / \partial\bbeta\,\partial\bbeta^\top = 2\bX^\top\bX$, which is positive definite when $\bX$ has full column rank ($\bm{v}^\top\bX^\top\bX\bm{v} = \norm{\bX\bm{v}}^2 > 0$ for $\bm{v}\neq\bm{0}$).
+So RSS is strictly convex and $\bhbeta$ is the unique minimiser.
+Full column rank is also exactly what makes $\bX^\top\bX$ invertible (fails if $p > n$ or columns are collinear).
+
+\begin{asidebox}[Component-wise version]
+  \[
+    \frac{\partial \RSS}{\partial \beta_j} = -2\sum_{i=1}^n x_{ij}\bigl(y_i - \bx_i^\top\bbeta\bigr) = 0, \qquad j = 1,\dots,p .
+  \]
+  Stacking the $p$ equations gives $\bX^\top(\by - \bX\bbeta) = \bm{0}$, i.e.\ the same normal equations.
+\end{asidebox}
+
+\begin{asidebox}[Simple linear regression special case (ISLR eq.\ 3.4)]
+  With $y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$, setting $\partial/\partial\beta_0$ and $\partial/\partial\beta_1$ to zero gives
+  \[
+    \hat\beta_1 = \frac{\sum_{i=1}^n (x_i - \bar x)(y_i - \bar y)}{\sum_{i=1}^n (x_i - \bar x)^2},
+    \qquad
+    \hat\beta_0 = \bar y - \hat\beta_1 \bar x .
+  \]
+\end{asidebox}
+
+\paragraph{Useful facts.}
+\begin{itemize}
+  \item Geometry: the normal equations say $\bX^\top\hat{\beps} = \bm{0}$; the residuals are orthogonal to every column of $\bX$.
+        Fitted values $\hat{\by} = \bm{H}\by$ with hat matrix $\bm{H} = \bX(\bX^\top\bX)^{-1}\bX^\top$ (orthogonal projection onto the column space of $\bX$).
+  \item If $\E[\beps] = \bm{0}$: unbiased, $\E[\bhbeta] = \bbeta$.
+        If also $\Var(\beps) = \sigma^2\bm{I}$: $\Var(\bhbeta) = \sigma^2(\bX^\top\bX)^{-1}$.
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\subsection{Weighted OLS (WLS): closed form}
+\label{sec:wls}
+
+Given known weights $w_i > 0$, let $\bW = \diag(w_1,\dots,w_n)$.
+
+\paragraph{Loss (weighted RSS).}
+\begin{align*}
+  L_W(\bbeta)
+  &= \sum_{i=1}^n w_i\bigl(y_i - \bx_i^\top\bbeta\bigr)^2
+   = (\by - \bX\bbeta)^\top\bW(\by - \bX\bbeta) \\
+  &= \by^\top\bW\by - 2\bbeta^\top\bX^\top\bW\by + \bbeta^\top\bX^\top\bW\bX\bbeta .
+\end{align*}
+Combining the cross terms uses $\bW^\top = \bW$.
+
+\paragraph{Differentiate and set to zero.}
+\begin{align*}
+  \frac{\partial L_W}{\partial \bbeta}
+  &= -2\bX^\top\bW\by + 2\bX^\top\bW\bX\bbeta \overset{!}{=} \bm{0} \\
+  \Longrightarrow\quad \bX^\top\bW\bX\,\bhbeta &= \bX^\top\bW\by \\
+  \Longrightarrow\quad \bhbeta^{\text{WLS}} &= \bigl(\bX^\top\bW\bX\bigr)^{-1}\bX^\top\bW\by .
+\end{align*}
+The Hessian $2\bX^\top\bW\bX$ is positive definite when $\bX$ has full column rank and all $w_i > 0$, so the minimum is unique.
+\textbf{Sanity check:} $\bW = \bm{I}$ recovers OLS.
+
+\begin{asidebox}[Alternative derivation: transform to ordinary OLS]
+  Define $\tilde{\by} = \bW^{1/2}\by$ and $\tilde{\bX} = \bW^{1/2}\bX$ with $\bW^{1/2} = \diag(\sqrt{w_1},\dots,\sqrt{w_n})$.
+  Then $L_W(\bbeta) = \norm{\tilde{\by} - \tilde{\bX}\bbeta}^2$, so plugging into the OLS formula:
+  \[
+    \bhbeta = (\tilde{\bX}^\top\tilde{\bX})^{-1}\tilde{\bX}^\top\tilde{\by} = (\bX^\top\bW\bX)^{-1}\bX^\top\bW\by .
+  \]
+\end{asidebox}
+
+\paragraph{Why weight?}
+Heteroskedastic errors: if $\Var(\varepsilon_i) = \sigma^2 / w_i$, i.e.\ $\Var(\beps) = \sigma^2\bW^{-1}$, choosing weights inversely proportional to the error variance makes WLS the best linear unbiased estimator (Aitken / generalised least squares), with
+\[
+  \E\bigl[\bhbeta^{\text{WLS}}\bigr] = \bbeta,
+  \qquad
+  \Var\bigl(\bhbeta^{\text{WLS}}\bigr) = \sigma^2\bigl(\bX^\top\bW\bX\bigr)^{-1}.
+\]
+Noisy observations get small weight, precise ones get large weight.
+(Actuarial link: exposure weights in GLMs.)
+
+% ---------------------------------------------------------------------------
+\subsection{LASSO: coordinate descent}
+\label{sec:lasso}
+
+\paragraph{Objective.} For the convention
+\[
+  \min_{\bbeta}\; \frac{1}{2}\sum_{i=1}^n\Bigl(y_i-\sum_{k=1}^p x_{ki}\beta_k\Bigr)^2+\lambda\sum_{k=1}^p\abs{\beta_k},
+\]
+coordinate descent updates one coefficient at a time, holding all the others fixed.
+The $L_1$ penalty can set coefficients exactly to zero.
+
+\paragraph{Step 1: form the partial residual.}
+When updating coefficient $j$, remove the contribution of all the other predictors:
+\[
+  r_i^{(j)} = y_i - \sum_{k\ne j}x_{ki}\beta_k .
+\]
+
+\paragraph{Step 2: minimise with respect to $\beta_j$.}
+The one-dimensional problem is
+\[
+  \min_{\beta_j}\;\frac12\sum_{i=1}^n\bigl(r_i^{(j)}-x_{ji}\beta_j\bigr)^2+\lambda\abs{\beta_j}.
+\]
+Define $z_j=\sum_{i=1}^n x_{ji}r_i^{(j)}$ and $a_j=\sum_{i=1}^n x_{ji}^2$.
+The solution is the soft-thresholding update
+\[
+  \boxed{\;\beta_j\leftarrow\frac{S(z_j,\lambda)}{a_j}\;}
+  \qquad
+  S(z,\lambda)=\sign(z)\,(\abs{z}-\lambda)_+ .
+\]
+
+\begin{keybox}[Exam-specific condition]
+  If $\sum_{i=1}^n x_{ji}^2 = j$, the update simplifies to
+  \[
+    \boxed{\;\beta_j\leftarrow\frac{1}{j}\,S\Bigl(\sum_{i=1}^n x_{ji}r_i^{(j)},\,\lambda\Bigr)\;}
+  \]
+  So divide the soft-thresholded partial-residual correlation by $j$.
+\end{keybox}
+
+\paragraph{Step 3: cycle through coordinates.}
+Initialise $\bbeta$ (often at zero), update $j=1,\ldots,p$ one at a time using the latest coefficient values, and repeat the cycles until the coefficients (or the objective) change negligibly.
+
+\begin{warnbox}[Scaling matters]
+  The formula above uses $\frac12\RSS+\lambda\norm{\bbeta}_1$.
+  If the loss is written as $\frac{1}{2n}\RSS+\lambda\norm{\bbeta}_1$, the threshold in the numerator is $n\lambda$ instead.
+  Check the objective's scaling before substituting.
+\end{warnbox}
+
+\paragraph{Derivation to remember.}
+Expanding the one-coordinate squared loss gives $\frac12a_j\beta_j^2-z_j\beta_j+\lambda\abs{\beta_j}$ plus a constant.
+Its minimiser is $S(z_j,\lambda)/a_j$:
+\[
+  \hat\beta_j =
+  \begin{cases}
+    (z_j-\lambda)/a_j, & z_j > \lambda, \\
+    0, & \abs{z_j} \le \lambda, \\
+    (z_j+\lambda)/a_j, & z_j < -\lambda .
+  \end{cases}
+\]
+
+\paragraph{Intercept.}
+If the model includes an intercept, it is normally not penalised; update it separately (for squared-error loss, it is the mean residual).
+
+% ===========================================================================
+\section{Binary classifier evaluation}
+\label{sec:classeval}
+
+\subsection{Confusion matrix}
+
+Classes: positive (1) and negative (0).
+$P = TP + FN$ actual positives, $N = FP + TN$ actual negatives, $n = P + N$.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lccc@{}}
+  \toprule
+  & Predicted $+$ ($\hat Y = 1$) & Predicted $-$ ($\hat Y = 0$) & Total \\
+  \midrule
+  Actual $+$ ($Y = 1$) & \textbf{TP} (true positive)  & \textbf{FN} (false negative) & $P$ \\
+  Actual $-$ ($Y = 0$) & \textbf{FP} (false positive) & \textbf{TN} (true negative)  & $N$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{The four rates as counts}
+
+All four are normalised \textbf{by the row (the truth)}:
+\begin{alignat*}{2}
+  \mathrm{TPR} &= \frac{TP}{TP + FN} = \frac{TP}{P} && \qquad\text{sensitivity, recall, power} \\
+  \mathrm{FNR} &= \frac{FN}{TP + FN} = \frac{FN}{P} = 1 - \mathrm{TPR} && \qquad\text{Type II error rate} \\
+  \mathrm{FPR} &= \frac{FP}{FP + TN} = \frac{FP}{N} && \qquad\text{Type I error rate} \\
+  \mathrm{TNR} &= \frac{TN}{FP + TN} = \frac{TN}{N} = 1 - \mathrm{FPR} && \qquad\text{specificity}
+\end{alignat*}
+Related (normalised by column or total; do not mix them up):
+\[
+  \text{Precision (PPV)} = \frac{TP}{TP + FP}, \qquad
+  \text{Accuracy} = \frac{TP + TN}{n}, \qquad
+  \text{Error rate} = \frac{FP + FN}{n}.
+\]
+
+\subsection{The four rates as probabilities}
+
+Most classifiers output a score $\hat p(\bx) = \hat{\Prob}(Y = 1 \mid \bX = \bx)$ and classify with a threshold $t$:
+\[
+  \hat Y_t = \ind\{\hat p(\bX) > t\}.
+\]
+The rates are \textbf{conditional probabilities given the true class}; the count formulas above are their empirical estimates:
+\begin{align*}
+  \mathrm{TPR}(t) &= \Prob(\hat Y_t = 1 \mid Y = 1) = \Prob(\hat p(\bX) > t \mid Y = 1), \\
+  \mathrm{FNR}(t) &= \Prob(\hat Y_t = 0 \mid Y = 1) = 1 - \mathrm{TPR}(t), \\
+  \mathrm{FPR}(t) &= \Prob(\hat Y_t = 1 \mid Y = 0) = \Prob(\hat p(\bX) > t \mid Y = 0), \\
+  \mathrm{TNR}(t) &= \Prob(\hat Y_t = 0 \mid Y = 0) = 1 - \mathrm{FPR}(t).
+\end{align*}
+With prevalence $\pi = \Prob(Y = 1)$, the law of total probability and Bayes' theorem give
+\begin{align*}
+  \Prob(\hat Y_t \neq Y) &= \pi\,\mathrm{FNR}(t) + (1 - \pi)\,\mathrm{FPR}(t), \\
+  \mathrm{PPV}(t) = \Prob(Y = 1 \mid \hat Y_t = 1) &= \frac{\pi\,\mathrm{TPR}(t)}{\pi\,\mathrm{TPR}(t) + (1 - \pi)\,\mathrm{FPR}(t)}.
+\end{align*}
+
+\begin{keybox}
+  TPR and FPR do not depend on $\pi$ (they condition on $Y$); precision and overall error do.
+\end{keybox}
+
+\paragraph{Threshold trade-off.}
+Raising $t$ gives fewer predicted positives, so TPR $\downarrow$ and FPR $\downarrow$.
+Lowering $t$ gives TPR $\uparrow$ and FPR $\uparrow$.
+You cannot improve both by moving $t$ alone.
+
+% ---------------------------------------------------------------------------
+\subsection{ROC curve}
+\label{sec:roc}
+
+\paragraph{Definition.}
+The curve $t \mapsto \bigl(\mathrm{FPR}(t),\ \mathrm{TPR}(t)\bigr)$ as the threshold $t$ sweeps over all values.
+The $x$-axis is FPR $= 1 -$ specificity, the $y$-axis is TPR $=$ sensitivity.
+
+\paragraph{How to construct it (algorithm).}
+\begin{enumerate}
+  \item Fit the model and compute scores $\hat p(\bx_i)$ on (ideally held-out) data.
+  \item Sort the observations by score, descending. Use each distinct score as a threshold.
+  \item For each threshold, predict $+$ for all scores $\geq$ threshold and compute the confusion matrix. This gives one point (FPR, TPR).
+  \item Start at $(0,0)$ (threshold above the max score: nothing positive) and end at $(1,1)$ (threshold below the min: everything positive).
+        Walking down the sorted list, a true positive moves the curve \textbf{up} by $1/P$ and a true negative moves it \textbf{right} by $1/N$.
+  \item Connect the points.
+\end{enumerate}
+
+\paragraph{Reading it.}
+\begin{itemize}
+  \item Diagonal $\mathrm{TPR} = \mathrm{FPR}$: random guessing (AUC $= 0.5$).
+  \item Top-left corner $(0,1)$: perfect classifier (AUC $= 1$).
+  \item The AUC (area under the curve) has a probabilistic meaning: for a random positive $\bX^+$ and a random negative $\bX^-$,
+        \[
+          \mathrm{AUC} = \int_0^1 \mathrm{TPR}\; d\,\mathrm{FPR} = \Prob\bigl(\hat p(\bX^+) > \hat p(\bX^-)\bigr).
+        \]
+\end{itemize}
+
+\subsubsection*{Worked example}
+
+Six test observations, $P = 3$, $N = 3$:
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lcccccc@{}}
+  \toprule
+  Score $\hat p$ & 0.9 & 0.8 & 0.7 & 0.6 & 0.4 & 0.2 \\
+  True $Y$       & 1   & 1   & 0   & 1   & 0   & 0   \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Confusion matrix at $t = 0.5$} (predict $+$ for 0.9, 0.8, 0.7, 0.6):
+TP $= 3$, FN $= 0$, FP $= 1$, TN $= 2$, so TPR $= 1$, FNR $= 0$, FPR $= 1/3$, TNR $= 2/3$.
+
+\textbf{ROC points} (predict $+$ if score $\geq$ threshold):
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lccccccc@{}}
+  \toprule
+  Threshold  & $>0.9$ & 0.9 & 0.8 & 0.7 & 0.6 & 0.4 & 0.2 \\
+  (FPR, TPR) & $(0,0)$ & $(0,\tfrac13)$ & $(0,\tfrac23)$ & $(\tfrac13,\tfrac23)$ & $(\tfrac13,1)$ & $(\tfrac23,1)$ & $(1,1)$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+$\mathrm{AUC} = \tfrac13 \cdot \tfrac23 + \tfrac23 \cdot 1 = \tfrac89$.
+Check via pairs: of the 9 (positive, negative) pairs, the positive scores higher in 8 (only $0.6 < 0.7$ fails), so $8/9$ \checkmark.
+
+% ---------------------------------------------------------------------------
+\subsection{ROC and tuning}
+\label{sec:roctuning}
+
+There are \textbf{two different knobs}; keep them apart:
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{0.22\textwidth}p{0.32\textwidth}p{0.38\textwidth}@{}}
+  \toprule
+  & Threshold $t$ & Tuning parameter $\lambda$ \\
+  \midrule
+  Examples & cut-off on $\hat p(\bx)$ & $K$ in KNN, penalty $\lambda$ in ridge/lasso logistic regression, tree depth, cost $C$ in SVM \\
+  Changes the fitted model? & No: same $\hat p$, different decision rule & Yes: new fit $\hat p_\lambda$ \\
+  Effect on ROC & Moves along \textbf{one} curve & Gives a \textbf{new} curve \\
+  \bottomrule
+\end{tabular}
+\end{center}
+So for a grid $\lambda_1, \dots, \lambda_M$: fit $\hat p_{\lambda_m}$, compute $\bigl(\mathrm{FPR}_{\lambda_m}(t), \mathrm{TPR}_{\lambda_m}(t)\bigr)$ for all $t$, and get $M$ ROC curves, each summarised by $\mathrm{AUC}(\lambda_m)$.
+
+\paragraph{Tuning procedure.}
+\begin{enumerate}
+  \item Compute ROC/AUC on \textbf{held-out data} (validation set or cross-validation), not training data.
+        The training ROC is optimistic; e.g.\ KNN with $K = 1$ has training AUC $\approx 1$ but generalises poorly.
+  \item Choose $\hat\lambda = \argmax_\lambda \mathrm{AUC}_{\text{CV}}(\lambda)$.
+        AUC is threshold-free, so it compares models without committing to $t = 0.5$.
+  \item If one curve lies above another everywhere, that model dominates at every threshold.
+        If the curves cross, the better model depends on which FPR region you care about.
+  \item Then pick the operating threshold $t$ on the chosen curve based on costs, e.g.\ Youden: $t^* = \argmax_t \{\mathrm{TPR}(t) - \mathrm{FPR}(t)\}$,
+        or with misclassification costs $c_{FP}, c_{FN}$ and calibrated probabilities, $t^* = c_{FP}/(c_{FP} + c_{FN})$ (equal costs give $t = 0.5$, the Bayes classifier).
+\end{enumerate}
+
+% ===========================================================================
+\section{Linear discriminant analysis (LDA)}
+\label{sec:lda}
+
+\subsection{Model and assumptions}
+
+$K$ classes with prior probabilities $\pi_k = \Prob(Y = k)$.
+LDA models the class-conditional distribution of the predictors as Gaussian:
+\[
+  \bX \mid Y = k \;\sim\; \mathcal{N}_p\bigl(\bmu_k,\, \bSigma\bigr), \qquad k = 1,\dots,K .
+\]
+
+\begin{warnbox}[Key assumption]
+  Each class has its own mean $\bmu_k$, but \textbf{all classes share the same covariance matrix} $\bSigma$ (no subscript $k$).
+  This is exactly what makes the classifier \emph{linear}.
+  Drop it (allow $\bSigma_k$) and you get QDA.
+\end{warnbox}
+
+Density of class $k$:
+\[
+  f_k(\bx) = \frac{1}{(2\pi)^{p/2}\abs{\bSigma}^{1/2}} \exp\Bigl(-\tfrac12(\bx - \bmu_k)^\top\bSigma^{-1}(\bx - \bmu_k)\Bigr).
+\]
+
+\subsection{Bayes' theorem gives the posterior}
+
+\[
+  p_k(\bx) = \Prob(Y = k \mid \bX = \bx) = \frac{\pi_k f_k(\bx)}{\sum_{l=1}^K \pi_l f_l(\bx)} .
+\]
+The Bayes classifier assigns $\bx$ to $\argmax_k p_k(\bx)$.
+The denominator is the same for all $k$, so it suffices to maximise $\log\bigl(\pi_k f_k(\bx)\bigr)$.
+
+\subsection{Derivation of the linear discriminant function}
+
+\begin{align*}
+  \log\bigl(\pi_k f_k(\bx)\bigr)
+  &= \log\pi_k - \tfrac{p}{2}\log(2\pi) - \tfrac12\log\abs{\bSigma} - \tfrac12(\bx - \bmu_k)^\top\bSigma^{-1}(\bx - \bmu_k) \\
+  &= \log\pi_k - \tfrac{p}{2}\log(2\pi) - \tfrac12\log\abs{\bSigma} - \tfrac12\bx^\top\bSigma^{-1}\bx + \bx^\top\bSigma^{-1}\bmu_k - \tfrac12\bmu_k^\top\bSigma^{-1}\bmu_k .
+\end{align*}
+The expansion uses $\bx^\top\bSigma^{-1}\bmu_k = \bmu_k^\top\bSigma^{-1}\bx$, since $\bSigma^{-1}$ is symmetric.
+
+\paragraph{Where the shared covariance matters.}
+The terms $-\tfrac{p}{2}\log(2\pi)$, $-\tfrac12\log\abs{\bSigma}$ and the quadratic term $-\tfrac12\bx^\top\bSigma^{-1}\bx$ are the \textbf{same for every class} only because $\bSigma$ does not depend on $k$.
+They drop out of the $\argmax$, leaving
+\[
+  \boxed{\;\delta_k(\bx) = \bx^\top\bSigma^{-1}\bmu_k - \tfrac12\bmu_k^\top\bSigma^{-1}\bmu_k + \log\pi_k\;}
+\]
+which is \textbf{linear in} $\bx$.
+Classify to $\hat Y = \argmax_k \delta_k(\bx)$.
+
+\paragraph{Decision boundary.}
+Between classes $k$ and $l$ ($\delta_k = \delta_l$) the boundary is a hyperplane:
+\[
+  \bx^\top\bSigma^{-1}(\bmu_k - \bmu_l) = \tfrac12(\bmu_k + \bmu_l)^\top\bSigma^{-1}(\bmu_k - \bmu_l) - \log\frac{\pi_k}{\pi_l}.
+\]
+
+\begin{asidebox}[One predictor, $p = 1$ (ISLR eq.\ 4.18)]
+  \[
+    \delta_k(x) = x\,\frac{\mu_k}{\sigma^2} - \frac{\mu_k^2}{2\sigma^2} + \log\pi_k .
+  \]
+  With $K = 2$ and $\pi_1 = \pi_2$, the boundary is the midpoint $x = (\mu_1 + \mu_2)/2$.
+\end{asidebox}
+
+\begin{asidebox}[Binary case: log-odds are linear (connection to logistic regression)]
+  \[
+    \log\frac{p_1(\bx)}{p_2(\bx)} = \delta_1(\bx) - \delta_2(\bx) = \beta_0 + \bbeta^\top\bx,
+    \qquad \bbeta = \bSigma^{-1}(\bmu_1 - \bmu_2).
+  \]
+  Same functional form as logistic regression.
+  Difference: LDA estimates $\bbeta$ via the Gaussian generative model (plug-in estimates), logistic regression by maximising the conditional likelihood directly.
+\end{asidebox}
+
+\subsection{Estimation (plug-in)}
+
+The parameters are unknown; replace them by sample estimates, with $n_k$ the number of training observations in class $k$:
+\begin{align*}
+  \hat\pi_k &= \frac{n_k}{n}, \qquad \hat{\bmu}_k = \frac{1}{n_k}\sum_{i:\, y_i = k}\bx_i, \\
+  \hat{\bSigma} &= \frac{1}{n - K}\sum_{k=1}^K\sum_{i:\, y_i = k}(\bx_i - \hat{\bmu}_k)(\bx_i - \hat{\bmu}_k)^\top \qquad \text{(pooled covariance)}.
+\end{align*}
+The pooled estimate uses \textbf{all} $n$ observations to estimate a single $\bSigma$; another direct consequence of the equal-covariance assumption.
+
+\subsection{LDA vs QDA: why the assumption matters}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{0.2\textwidth}p{0.3\textwidth}p{0.42\textwidth}@{}}
+  \toprule
+  & LDA & QDA \\
+  \midrule
+  Covariance & Shared $\bSigma$ & Class-specific $\bSigma_k$ \\
+  Discriminant & Linear in $\bx$ & $-\tfrac12(\bx - \bmu_k)^\top\bSigma_k^{-1}(\bx - \bmu_k) - \tfrac12\log\abs{\bSigma_k} + \log\pi_k$; quadratic \\
+  Covariance parameters & $p(p+1)/2$ & $K\,p(p+1)/2$ \\
+  Bias--variance & Lower variance, biased if the covariances really differ & More flexible, higher variance; needs more data \\
+  \bottomrule
+\end{tabular}
+\end{center}
+Rule of thumb (ISLR \S4.4.3): LDA is preferable with few training observations (variance reduction matters), QDA when $n$ is large or the equal-covariance assumption is clearly untenable.
+
+\subsection{Link to \cref{sec:classeval}}
+
+LDA outputs posterior probabilities $\hat p_k(\bx)$, so in the binary case it gives a score for the ROC curve.
+The default rule ($\hat p_1 > 0.5$) is the Bayes classifier and minimises the total error rate, but it can have a low TPR when the classes are imbalanced.
+Lowering the threshold (ISLR uses 0.2 on the \emph{Default} data) trades a higher FPR for a higher TPR: exactly a move along the LDA ROC curve.
+
+% ===========================================================================
+\section{Working response for a given loss function}
+\label{sec:working}
+
+\begin{warnbox}[Not yet written]
+  Prof.\ Yang said there will be a question on this, but the Notion notes have no section on it yet.
+  Add the derivation here.
+\end{warnbox}
+
+% ===========================================================================
+\section{Maximum of i.i.d.\ uniforms (possible question)}
+\label{sec:maxunif}
+
+\begin{warnbox}[Not on Prof.\ Yang's list]
+  Added as a likely-looking exam question; treat it as extra practice, not confirmed content.
+\end{warnbox}
+
+\subsection{Setup}
+
+Let $U_1,\dots,U_n \overset{\text{iid}}{\sim} \mathrm{Unif}(0,\theta)$ and $M = \max_i U_i$. Special case $\theta = 1$.
+
+\subsection{Distribution of the maximum}
+
+\begin{align*}
+  F_M(x) &= \Prob(M \le x) = \Prob(U_1 \le x, \dots, U_n \le x) = \prod_{i=1}^n \Prob(U_i \le x) = \Bigl(\frac{x}{\theta}\Bigr)^n, \qquad 0 \le x \le \theta, \\
+  f_M(x) &= F_M'(x) = \frac{n\,x^{n-1}}{\theta^n}.
+\end{align*}
+So $M/\theta \sim \mathrm{Beta}(n,1)$.
+The key step is that $\{M \le x\}$ is the same event as \enquote{all $U_i \le x$}, and independence turns the joint probability into a product.
+
+\subsection{Moments}
+
+\begin{align*}
+  \E[M] &= \int_0^\theta x\,\frac{n\,x^{n-1}}{\theta^n}\,dx = \frac{n}{n+1}\,\theta, \\
+  \E[M^2] &= \frac{n}{n+2}\,\theta^2, \\
+  \Var(M) &= \frac{n}{n+2}\theta^2 - \frac{n^2}{(n+1)^2}\theta^2 = \frac{n\,\theta^2}{(n+1)^2(n+2)} .
+\end{align*}
+
+\subsection{Link to estimation of \texorpdfstring{$\theta$}{theta}}
+
+The likelihood is $L(\theta) = \theta^{-n}\,\ind\{\theta \ge M\}$, which is decreasing in $\theta$ for $\theta \ge M$, so
+\[
+  \hat\theta_{\mathrm{MLE}} = M, \qquad \E[\hat\theta_{\mathrm{MLE}}] = \frac{n}{n+1}\theta \quad \text{(biased downward)},
+  \qquad
+  \hat\theta_{\mathrm{unbiased}} = \frac{n+1}{n}\,M .
+\]
+
+\subsection{Large-\texorpdfstring{$n$}{n} behaviour}
+
+The maximum approaches $\theta$ at rate $1/n$ (not $1/\sqrt{n}$), and the limit is not Gaussian:
+\[
+  \Prob\Bigl(n\Bigl(1 - \frac{M}{\theta}\Bigr) \le t\Bigr) = 1 - \Bigl(1 - \frac{t}{n}\Bigr)^n \;\longrightarrow\; 1 - e^{-t}
+  \quad\Longrightarrow\quad
+  n\Bigl(1 - \frac{M}{\theta}\Bigr) \xrightarrow{d} \mathrm{Exp}(1).
+\]
+
+\paragraph{Related.}
+The minimum of $n$ i.i.d.\ $\mathrm{Unif}(0,1)$ is $\mathrm{Beta}(1,n)$.
+For independent but non-identical variables, $F_M(x) = \prod_i F_i(x)$.
+
+Reference: Casella \& Berger, \emph{Statistical Inference}, \S5.4 (order statistics); section number from memory, not re-checked.
+
+% ===========================================================================
+\section*{Sources}
+\addcontentsline{toc}{section}{Sources}
+
+\begin{itemize}
+  \item James, Witten, Hastie \& Tibshirani, \emph{An Introduction to Statistical Learning} (2nd ed.): \S3.1--3.2 (least squares), \S4.4 (LDA derivation, eqs.\ 4.18 and 4.24; QDA in \S4.4.3), \S4.4.2 (confusion matrix, Tables 4.6--4.7 on TPR/FPR terminology, ROC curve and AUC, Fig.\ 4.8). \url{https://www.statlearning.com}
+  \item Hastie, Tibshirani \& Friedman, \emph{The Elements of Statistical Learning}: \S3.2 (normal equations, hat matrix, Gauss--Markov).
+  \item Fawcett (2006), \enquote{An introduction to ROC analysis}, \emph{Pattern Recognition Letters} 27(8): ROC construction algorithm and AUC as a ranking probability.
+\end{itemize}
+
+\end{document}

@@ -1,0 +1,425 @@
+% !TEX program = pdflatex
+% !TEX TS-program = pdflatex
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------------------
+% Encoding, language and typography
+% ---------------------------------------------------------------------------
+\usepackage[T1]{fontenc}        % proper 8-bit font encoding
+\usepackage{lmodern}            % scalable Latin Modern fonts
+\usepackage[english]{babel}     % language rules (hyphenation, also used by spell checkers)
+\usepackage{csquotes}           % correct quotation marks: \enquote{...}
+\usepackage{microtype}          % better justification and spacing
+\usepackage{setspace}           % line spacing control
+\setstretch{1.1}
+
+% ---------------------------------------------------------------------------
+% Page layout and headers
+% ---------------------------------------------------------------------------
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{MATH 4432 --- Practice Final Exam 2: Solutions}
+\fancyfoot[C]{\thepage\ of \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+
+% ---------------------------------------------------------------------------
+% Mathematics
+% ---------------------------------------------------------------------------
+\usepackage{amsmath}            % core math environments
+\usepackage{amssymb}            % extra symbols (\mathbb, \nexists, ...)
+\usepackage{amsfonts}
+\usepackage{mathtools}          % fixes and extensions to amsmath
+\usepackage{bm}                 % bold math symbols: \bm{\beta}
+\usepackage{dsfont}             % indicator function \mathds{1}
+
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\Bias}{Bias}
+\DeclareMathOperator{\argmin}{arg\,min}
+\DeclareMathOperator{\argmax}{arg\,max}
+\DeclareMathOperator{\sign}{sign}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\median}{median}
+\DeclareMathOperator{\RSS}{RSS}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\bX}{\bm{X}}
+\newcommand{\bx}{\bm{x}}
+\newcommand{\by}{\bm{y}}
+\newcommand{\bbeta}{\bm{\beta}}
+\newcommand{\bhbeta}{\hat{\bm{\beta}}}
+\newcommand{\beps}{\bm{\varepsilon}}
+\newcommand{\ind}{\mathds{1}}
+
+% ---------------------------------------------------------------------------
+% Figures, tables, lists
+% ---------------------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{booktabs}           % professional tables
+\usepackage{enumitem}           % customizable lists
+
+% True/False answer labels
+\newcommand{\True}{\textbf{TRUE}}
+\newcommand{\False}{\textbf{FALSE}}
+
+% ---------------------------------------------------------------------------
+% Boxes and exam layout
+% ---------------------------------------------------------------------------
+\usepackage[most]{tcolorbox}
+\newtcolorbox{frontbox}{colback=white, colframe=black, boxrule=0.6pt, sharp corners}
+\newcommand{\mk}[1]{\hfill(#1 marks)}
+\newcommand{\question}[2]{\bigskip\noindent\textbf{#1.}\ (#2 marks)\par\smallskip}
+
+% ---------------------------------------------------------------------------
+% Hyperlinks and cross-references (load last)
+% ---------------------------------------------------------------------------
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\hypersetup{
+  pdftitle={MATH 4432 Practice Final Exam 2 --- Solutions},
+  pdfsubject={Statistical Machine Learning}
+}
+
+% ===========================================================================
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries Practice Final Exam 2 --- Solutions}\\[0.4em]
+  {\large MATH 4432 Statistical Machine Learning}\\[0.3em]
+  Questions: \texttt{Practice\_Exam\_2.pdf}
+\end{center}
+
+% ---------------------------------------------------------------------------
+\section*{Question 1}
+
+\subsection*{(a)}
+Because the inputs are fixed, the neighbourhood $\mathcal N_0$ depends only on the $x_i$'s, not on the responses, so it is not random.
+Writing $y_l = f(x_l) + \epsilon_l$,
+\[
+  \hat f(x_0) = \frac1K\sum_{l\in\mathcal N_0}f(x_l) + \frac1K\sum_{l\in\mathcal N_0}\epsilon_l .
+\]
+Hence
+\[
+  \E[\hat f(x_0)] = \frac1K\sum_{l\in\mathcal N_0}f(x_l),
+  \qquad
+  \Var(\hat f(x_0)) = \frac{1}{K^2}\sum_{l\in\mathcal N_0}\Var(\epsilon_l) = \frac{\sigma^2}{K},
+\]
+using the independence of the errors.
+Now decompose, with $\bar f_0 = \E[\hat f(x_0)]$:
+\[
+  Y_0 - \hat f(x_0) = \epsilon_0 + \bigl(f(x_0) - \bar f_0\bigr) + \bigl(\bar f_0 - \hat f(x_0)\bigr).
+\]
+The three terms are respectively: mean-zero noise independent of the training data, a constant, and a mean-zero term depending only on the training errors. All cross terms therefore have expectation zero, and
+\[
+  \boxed{\;
+  \E\bigl[(Y_0 - \hat f(x_0))^2\bigr]
+  = \underbrace{\sigma^2}_{\text{irreducible}}
+  + \underbrace{\Bigl[f(x_0) - \frac1K\sum_{l\in\mathcal N_0}f(x_l)\Bigr]^2}_{\text{squared bias}}
+  + \underbrace{\frac{\sigma^2}{K}}_{\text{variance}}.
+  \;}
+\]
+
+\subsection*{(b)}
+\begin{itemize}[nosep]
+  \item \textbf{Small $K$:} the neighbours are very close to $x_0$, so $f(x_l)\approx f(x_0)$ and the bias is small, but the variance $\sigma^2/K$ is large ($K=1$: variance $\sigma^2$, a rough fit that interpolates the data).
+  \item \textbf{Large $K$:} the variance $\sigma^2/K$ is small, but the average includes points far from $x_0$, so the bias grows; $K = n$ gives the constant $\bar y$.
+  \item $K$ (equivalently $1/K$ as flexibility) controls the bias--variance trade-off and is chosen by cross-validation.
+  \item \textbf{Large $p$ (curse of dimensionality):} in high dimensions the $K$ nearest neighbours of $x_0$ are typically far away, because the data are sparse in $\R^p$. Even for moderate $K$ the bias term is then large. Irrelevant noise variables also distort the distances. In the lecture, KNN deteriorated much faster with added noise variables than linear regression did.
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\section*{Question 2}
+
+\subsection*{(a)}
+$g(w) = \tfrac12(z-w)^2 + \lambda_1\abs{w} + \tfrac{\lambda_2}{2}w^2$ is strictly convex.
+\begin{itemize}
+  \item $w > 0$: $g'(w) = w - z + \lambda_1 + \lambda_2 w = 0\Rightarrow w = \dfrac{z-\lambda_1}{1+\lambda_2}$, valid iff $z > \lambda_1$.
+  \item $w < 0$: $g'(w) = w - z - \lambda_1 + \lambda_2 w = 0\Rightarrow w = \dfrac{z+\lambda_1}{1+\lambda_2}$, valid iff $z < -\lambda_1$.
+  \item $w = 0$: optimal iff $0\in -z + \lambda_1[-1,1]$, i.e.\ $\abs{z}\le\lambda_1$.
+\end{itemize}
+Therefore
+\[
+  \boxed{\;\hat w = \frac{S(z,\lambda_1)}{1 + \lambda_2},\qquad S(z,\lambda) = \sign(z)(\abs{z} - \lambda)_+ .\;}
+\]
+Soft-thresholding by the $\ell_1$ part followed by proportional shrinkage by the $\ell_2$ part.
+
+\subsection*{(b)}
+The smooth part is convex and differentiable, and the penalty is a sum of convex functions of single coordinates, so coordinate descent converges to the global minimum.
+
+Fix $\beta_k$, $k\neq j$, and let $r_i^{(j)} = y_i - \sum_{k\ne j}x_{ik}\beta_k$ (the partial residual) and $z_j = \sum_i x_{ij}r_i^{(j)}$. Using $\sum_i x_{ij}^2 = 1$,
+\[
+  \frac12\sum_{i=1}^n\bigl(r_i^{(j)} - x_{ij}\beta_j\bigr)^2 = \frac12\beta_j^2 - z_j\beta_j + \text{const} = \frac12(z_j - \beta_j)^2 + \text{const}.
+\]
+So the coordinate problem is exactly (a) with $z = z_j$:
+\[
+  \boxed{\;\beta_j\leftarrow\frac{S\bigl(\sum_{i=1}^n x_{ij}\,r_i^{(j)},\ \lambda_1\bigr)}{1+\lambda_2}.\;}
+\]
+\textbf{Algorithm:} initialise $\bbeta = \bm 0$; cycle over $j = 1,\dots,p,1,2,\dots$; recompute the partial residual with the latest coefficients and apply the update; stop when the changes are below a tolerance.
+
+\textbf{Special cases:}
+\begin{itemize}[nosep]
+  \item $\lambda_2 = 0$ (Lasso): $\beta_j\leftarrow S(z_j,\lambda_1)$, soft-thresholding.
+  \item $\lambda_1 = 0$ (ridge): $\beta_j\leftarrow z_j/(1+\lambda_2)$, proportional shrinkage; no coefficient is set exactly to zero.
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\section*{Question 3}
+
+Let $F$ and $W$ be the events that the e-mail contains \enquote{free} and \enquote{meeting}. $\Prob(S) = 0.4$, $\Prob(H) = 0.6$.
+
+\subsection*{(a)}
+\[
+  \Prob(S\mid F) = \frac{\Prob(F\mid S)\Prob(S)}{\Prob(F\mid S)\Prob(S) + \Prob(F\mid H)\Prob(H)}
+  = \frac{0.5\cdot 0.4}{0.5\cdot 0.4 + 0.1\cdot 0.6} = \frac{0.20}{0.26}\approx\boxed{0.769}.
+\]
+
+\subsection*{(b)}
+By conditional independence, $\Prob(F, W\mid S) = 0.5\cdot 0.05 = 0.025$ and $\Prob(F, W\mid H) = 0.1\cdot 0.3 = 0.03$. Then
+\[
+  \Prob(S\mid F, W) = \frac{0.025\cdot 0.4}{0.025\cdot 0.4 + 0.03\cdot 0.6} = \frac{0.010}{0.010 + 0.018} = \frac{0.010}{0.028}\approx\boxed{0.357}.
+\]
+The word \enquote{meeting} is strong evidence against spam and outweighs \enquote{free}.
+
+\subsection*{(c)}
+Conditional independence means that \emph{once the class is known}, observing one word gives no further information about the other: $\Prob(W\mid F, S) = \Prob(W\mid S)$ and $\Prob(W\mid F,H) = \Prob(W\mid H)$. The words may still be dependent marginally (both are driven by the class).
+
+It fails when words tend to occur together for reasons other than the class, e.g.\ \enquote{free} and \enquote{offer} in the phrase \enquote{free offer}, or a word and its repetition. Then the product $\Prob(F\mid S)\Prob(\text{offer}\mid S)$ counts essentially the same evidence twice, and the posterior becomes \emph{overconfident} (pushed too close to $0$ or $1$). In the extreme case where the second word is a copy of the first, the correct model gives no update at all, just like the two witnesses who talk to each other in the lecture example.
+
+% ---------------------------------------------------------------------------
+\section*{Question 4}
+
+\subsection*{(a)}
+Since $\by\sim\mathcal N(\bX\bbeta,\sigma^2\bm I)$,
+\[
+  \ell(\bbeta,\sigma^2) = -\frac n2\log(2\pi\sigma^2) - \frac{1}{2\sigma^2}\norm{\by - \bX\bbeta}^2 .
+\]
+For any $\sigma^2$, maximising over $\bbeta$ is the same as minimising $\RSS(\bbeta) = \norm{\by - \bX\bbeta}^2$, so
+\[
+  \boxed{\bhbeta_{\text{MLE}} = \bhbeta^{\text{OLS}} = (\bX^\top\bX)^{-1}\bX^\top\by}
+\]
+(normal equations: $-2\bX^\top(\by - \bX\bbeta) = \bm 0$).
+Then
+\[
+  \frac{\partial\ell}{\partial\sigma^2} = -\frac{n}{2\sigma^2} + \frac{\RSS}{2\sigma^4} = 0
+  \;\Longrightarrow\;
+  \boxed{\hat\sigma^2_{\text{MLE}} = \frac{\RSS}{n} = \frac1n\norm{\by - \bX\bhbeta}^2.}
+\]
+\textbf{Bias:} the residuals are $(\bm I - \bm H)\by = (\bm I - \bm H)\beps$ because $(\bm I - \bm H)\bX = \bm 0$, with $\bm H = \bX(\bX^\top\bX)^{-1}\bX^\top$ symmetric and idempotent. So
+\[
+  \E[\RSS] = \E[\beps^\top(\bm I - \bm H)\beps] = \sigma^2\tr(\bm I - \bm H) = \sigma^2(n - p),
+\]
+since $\tr(\bm H) = \tr\bigl((\bX^\top\bX)^{-1}\bX^\top\bX\bigr) = p$.
+Hence $\E[\hat\sigma^2_{\text{MLE}}] = \frac{n-p}{n}\sigma^2 < \sigma^2$: the MLE is biased downwards, and $\RSS/(n-p)$ is unbiased (e.g.\ $\RSS/(n-2)$ in simple linear regression).
+
+\subsection*{(b)}
+\paragraph{Distribution of $M$.}
+For $0\le x\le\theta$, the event $\{M\le x\}$ is the same as \enquote{all $U_i\le x$}, so by independence
+\[
+  F_M(x) = \Prob(M\le x) = \prod_{i=1}^n\Prob(U_i\le x) = \Bigl(\frac{x}{\theta}\Bigr)^n,
+  \qquad
+  f_M(x) = F_M'(x) = \frac{n\,x^{n-1}}{\theta^n},\quad 0\le x\le\theta .
+\]
+(So $M/\theta\sim\mathrm{Beta}(n,1)$.)
+
+\paragraph{Mean.}
+\[
+  \E[M] = \int_0^\theta x\,\frac{n\,x^{n-1}}{\theta^n}\,dx = \frac{n}{\theta^n}\cdot\frac{\theta^{n+1}}{n+1} = \frac{n}{n+1}\,\theta .
+\]
+
+\paragraph{MLE.}
+\[
+  L(\theta) = \prod_{i=1}^n\frac1\theta\ind\{0\le U_i\le\theta\} = \theta^{-n}\,\ind\{\theta\ge M\}.
+\]
+$L = 0$ for $\theta < M$, and for $\theta\ge M$ it is strictly decreasing in $\theta$. So the maximum is at the smallest admissible value:
+\[
+  \boxed{\hat\theta_{\text{MLE}} = M = \max_i U_i.}
+\]
+(Setting a derivative to zero does not work here, because the support depends on $\theta$.)
+
+\paragraph{Bias.}
+$\E[\hat\theta_{\text{MLE}}] = \frac{n}{n+1}\theta < \theta$, so the MLE is biased downwards (the maximum can never exceed $\theta$). An unbiased estimator is
+\[
+  \boxed{\tilde\theta = \frac{n+1}{n}\,M,}\qquad \E[\tilde\theta] = \theta .
+\]
+
+\paragraph{Limit.}
+For $t\ge 0$ and $n$ large enough that $t/n\le 1$,
+\[
+  \Prob\Bigl(n\Bigl(1 - \frac M\theta\Bigr)\le t\Bigr)
+  = \Prob\Bigl(M\ge\theta\Bigl(1 - \frac tn\Bigr)\Bigr)
+  = 1 - \Bigl(1 - \frac tn\Bigr)^n \;\longrightarrow\; 1 - e^{-t}.
+\]
+Hence $n(1 - M/\theta)\xrightarrow{d}\mathrm{Exp}(1)$: $M$ converges to $\theta$ at rate $1/n$ (faster than the usual $1/\sqrt n$), and the limit is not Gaussian.
+
+% ---------------------------------------------------------------------------
+\section*{Question 5}
+
+\subsection*{(a)}
+$\hat f_0 = \argmin_\gamma\sum_{i=1}^n\abs{y_i - \gamma}$.
+The function is convex and piecewise linear, with derivative (where it exists)
+\[
+  \frac{d}{d\gamma}\sum_i\abs{y_i - \gamma} = -\sum_i\sign(y_i - \gamma) = \#\{i: y_i < \gamma\} - \#\{i: y_i > \gamma\}.
+\]
+It is negative while more than half of the observations lie above $\gamma$, and positive once more than half lie below. The minimum is therefore where the observations are balanced:
+\[
+  \boxed{\hat f_0 = \median(y_1,\dots,y_n).}
+\]
+(For even $n$, any value between the two middle observations is a minimiser.)
+This is the analogue of $\bar y$ for squared loss, and it is robust to outliers.
+
+\subsection*{(b)}
+Set $\hat F_0(\bx) = \hat f_0$. For $m = 1,\dots,M$:
+\begin{enumerate}
+  \item \textbf{Working response} (negative gradient at the current fit):
+        \[
+          r_{im} = -\frac{\partial\abs{y_i - F}}{\partial F}\Big|_{F = \hat F_{m-1}(\bx_i)} = \sign\bigl(y_i - \hat F_{m-1}(\bx_i)\bigr).
+        \]
+  \item \textbf{Fit a tree} with $K$ terminal nodes to $\{(\bx_i, r_{im})\}$ by least squares (recursive binary splitting), giving regions $R_{1m},\dots,R_{Km}$.
+  \item \textbf{Leaf values:} the tree fit to the signs only determines the regions. The values are chosen to minimise the original loss in each region:
+        \[
+          c_{km} = \argmin_c\sum_{\bx_i\in R_{km}}\abs{y_i - \hat F_{m-1}(\bx_i) - c} = \median_{\bx_i\in R_{km}}\bigl(y_i - \hat F_{m-1}(\bx_i)\bigr),
+        \]
+        the median of the current residuals in the region, by the same argument as in (a).
+  \item \textbf{Update:} $\hat f_m(\bx) = \sum_k c_{km}\ind\{\bx\in R_{km}\}$ and $\hat F_m(\bx) = \hat F_{m-1}(\bx) + \eta\,\hat f_m(\bx)$ with a small learning rate $\eta$.
+\end{enumerate}
+Because the working response is bounded ($\pm 1$) and the leaf values are medians, a few outlying $y_i$ have little influence on the fit.
+
+\subsection*{(c)}
+\begin{itemize}[nosep]
+  \item \textbf{Variance reduction:} each tree sees a different random subsample, so successive trees are less correlated and the errors of individual trees partly average out, as in bagging. This injects randomness that acts as regularisation.
+  \item \textbf{Less overfitting:} the fit to the training data improves more slowly, so the model is less likely to chase the noise of the full training set.
+  \item \textbf{Speed:} each tree is fitted to fewer observations, so each iteration is cheaper.
+  \item The left-out part can be used to monitor the error (out-of-bag improvement).
+  \item Friedman's experiments (lecture) show that fractions around $0.4$--$0.8$ give lower test error than using all data, especially for small and moderate data sets; very small fractions increase the variance too much.
+\end{itemize}
+
+\subsection*{(d)}
+\paragraph{Forward stagewise linear regression.}
+Centre $\by$ and standardise the columns $\bx_j$. Start with $\bbeta^{(0)} = \bm 0$. For $k = 1,2,\dots$:
+\begin{enumerate}[nosep]
+  \item compute the negative gradient of $\frac12\norm{\by - \bX\bbeta}^2$, i.e.\ the correlations of the predictors with the current residual: $\bm g = \bX^\top(\by - \bX\bbeta^{(k-1)})$;
+  \item pick $j = \argmax_j\abs{g_j}$;
+  \item update only that coefficient by a tiny amount: $\beta_j^{(k)} = \beta_j^{(k-1)} + \varepsilon\,\sign(g_j)$.
+\end{enumerate}
+
+\paragraph{Relation to the Lasso.}
+As $\varepsilon\to 0$, the coefficient paths traced out as $k$ increases are very similar (identical under some conditions) to the Lasso paths $\bhbeta(t) = \argmin\norm{\by - \bX\bbeta}^2$ subject to $\norm{\bbeta}_1\le t$.
+The number of steps plays the role of the $\ell_1$ budget $t$ (after $k$ steps $\norm{\bbeta}_1\le k\varepsilon$).
+Coefficients enter one at a time and grow slowly, which gives the sparse, shrunken solutions typical of the Lasso.
+
+\paragraph{Regularisation.}
+Boosting fits an additive model in a flexible set of basis functions, but it does not minimise the training loss to the end.
+It regularises by (i) shrinkage: small steps $\eta$ or $\varepsilon$, which mimics an $\ell_1$ penalty on the weights (without shrinkage it is closer to $\ell_0$-type selection); and (ii) early stopping: the number of iterations $M$ acts as a tuning parameter, chosen by cross-validation.
+
+% ---------------------------------------------------------------------------
+\section*{Question 6}
+
+\subsection*{(a)}
+Start with all data in one region. For every predictor $j$ and cutpoint $s$, define $R_1(j,s) = \{\bx: x_j < s\}$ and $R_2(j,s) = \{\bx: x_j\ge s\}$, and choose $(j,s)$ to minimise
+\[
+  \sum_{i:\,\bx_i\in R_1(j,s)}(y_i - \hat y_{R_1})^2 + \sum_{i:\,\bx_i\in R_2(j,s)}(y_i - \hat y_{R_2})^2,
+\]
+where $\hat y_{R}$ is the mean response in region $R$. Then repeat the procedure within each resulting region, and continue until a stopping rule is met (e.g.\ fewer than a minimum number of observations per node). Predictions are region means.
+(For classification trees, the Gini index or the entropy replaces the RSS.)
+
+The procedure is \textbf{greedy} because at each step it picks the split that is best \emph{at that step}, without looking ahead to how it affects later splits. It is top-down: splits are never revisited.
+
+\textbf{Threshold stopping} is short-sighted: a split that gives only a small RSS reduction now may enable very good splits later. (E.g.\ in an XOR-type pattern neither single split helps, but the two together explain the data well.) Stopping early can therefore miss good trees. The preferred strategy is to grow a large tree $T_0$ and then prune it back.
+
+\subsection*{(b)}
+For a subtree $T\subseteq T_0$ with $\abs{T}$ terminal nodes and regions $R_m$,
+\[
+  C_\alpha(T) = \sum_{m=1}^{\abs{T}}\sum_{i:\,\bx_i\in R_m}(y_i - \hat y_{R_m})^2 + \alpha\abs{T}.
+\]
+For each $\alpha\ge 0$ let $T_\alpha$ minimise $C_\alpha$.
+\begin{itemize}[nosep]
+  \item $\alpha$ penalises complexity (the number of leaves), just like $\lambda$ in the Lasso: $\alpha = 0$ gives $T_0$; increasing $\alpha$ gives a nested sequence of smaller subtrees; for very large $\alpha$ the tree is just the root (prediction $\bar y$).
+  \item The whole sequence $\{T_\alpha\}$ can be computed efficiently (weakest-link pruning), which avoids the impossible search over all subtrees.
+  \item \textbf{Choosing $\alpha$ by $K$-fold CV:} for each fold $k$, grow and prune a tree on the other $K-1$ folds, and compute the prediction error on fold $k$ as a function of $\alpha$. Average over the folds and pick the $\alpha$ with the smallest CV error. Finally, return the subtree $T_\alpha$ of the tree grown on all data.
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\section*{Question 7}
+
+By Bayes' theorem, $p(\bbeta\mid\by)\propto p(\by\mid\bbeta)\,p(\bbeta)$, so the posterior mode minimises $-\log p(\by\mid\bbeta) - \log p(\bbeta)$, where
+\[
+  -\log p(\by\mid\bbeta) = \frac{1}{2\sigma^2}\sum_{i=1}^n\Bigl(y_i - \beta_0 - \sum_{j=1}^p x_{ij}\beta_j\Bigr)^2 + \text{const}.
+\]
+The flat prior on $\beta_0$ adds only a constant, so $\beta_0$ is not penalised.
+
+\subsection*{(a)}
+$-\log p(\bbeta) = \frac{1}{2\tau^2}\sum_{j=1}^p\beta_j^2 + \text{const}$. Multiplying the negative log-posterior by $2\sigma^2$, the posterior mode minimises
+\[
+  \sum_{i=1}^n\Bigl(y_i - \beta_0 - \sum_j x_{ij}\beta_j\Bigr)^2 + \frac{\sigma^2}{\tau^2}\sum_{j=1}^p\beta_j^2,
+\]
+which is ridge regression with $\boxed{\lambda = \sigma^2/\tau^2}$.
+(Since the posterior is Gaussian, the mode is also the posterior mean.)
+A small prior variance $\tau^2$ means a strong belief that the coefficients are near $0$, hence a large $\lambda$.
+
+\subsection*{(b)}
+$-\log p(\bbeta) = \frac1b\sum_j\abs{\beta_j} + \text{const}$. Multiplying by $2\sigma^2$, the posterior mode minimises
+\[
+  \sum_{i=1}^n\Bigl(y_i - \beta_0 - \sum_j x_{ij}\beta_j\Bigr)^2 + \frac{2\sigma^2}{b}\sum_{j=1}^p\abs{\beta_j},
+\]
+the Lasso with $\boxed{\lambda = 2\sigma^2/b}$.
+(Here the mode is not the posterior mean; the posterior mean is never exactly sparse.)
+
+\textbf{Exact zeros:}
+\begin{itemize}[nosep]
+  \item \emph{One-dimensional view:} for an orthonormal design the solutions are $\hat\beta_j^{R} = \hat\beta_j/(1+\lambda)$ (proportional shrinkage, never exactly zero) and $\hat\beta_j^{L} = \sign(\hat\beta_j)(\abs{\hat\beta_j} - \lambda/2)_+$ (soft-thresholding, exactly zero when $\abs{\hat\beta_j}\le\lambda/2$). The $\abs{\beta}$ penalty has a kink at $0$ with subgradient $[-1,1]$, so $0$ is optimal for a whole interval of data; the smooth $\beta^2$ penalty has zero derivative at $0$ and only scales.
+  \item \emph{Geometric view:} in the constrained form, the Lasso region $\sum_j\abs{\beta_j}\le s$ is a diamond with corners on the axes, and the elliptical RSS contours often first touch it at a corner, where some $\beta_j = 0$. The ridge region $\sum_j\beta_j^2\le s$ is a disc without corners.
+  \item \emph{Bayesian view:} the Laplace prior has a sharp peak at $0$, putting more mass close to zero than the Gaussian.
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\section*{Question 8}
+
+\subsection*{(a)}
+\textbf{Best subset:} for each $k = 0,1,\dots,p$, fit all $\binom pk$ models with exactly $k$ predictors and let $\mathcal M_k$ be the one with the smallest RSS (largest $R^2$). Then choose one model among $\mathcal M_0,\dots,\mathcal M_p$. In total $\sum_k\binom pk = 2^p$ models.
+
+\textbf{Forward stepwise:} start from the null model $\mathcal M_0$. For $k = 0,\dots,p-1$, consider the $p-k$ models that add one predictor to $\mathcal M_k$, and let $\mathcal M_{k+1}$ be the best of these. Then choose among $\mathcal M_0,\dots,\mathcal M_p$. In total $1 + \sum_{k=0}^{p-1}(p-k) = 1 + p(p+1)/2$ models. (For $p = 20$: $2^{20} > 10^6$ versus $211$.)
+
+\textbf{$p > n$:} forward stepwise can be used for the submodels $\mathcal M_0,\dots,\mathcal M_{n-1}$, since least squares only needs to be fit with fewer than $n$ predictors. Backward stepwise starts from the full model and cannot be used. Best subset is computationally infeasible for large $p$ and, with $2^p$ candidates, prone to overfitting.
+
+\textbf{Drawback of forward stepwise:} it is greedy. Once a variable is in, it never leaves, so it is not guaranteed to find the best model of each size (e.g.\ on the Credit data the best 4-variable models differ).
+
+\subsection*{(b)}
+Adding a predictor can never increase the training RSS or decrease $R^2$, because the larger model contains the smaller one. Selecting by training RSS or $R^2$ would therefore always choose the largest model $\mathcal M_p$, even if the extra predictors are pure noise that increase the test error. Training error measures fit, not prediction.
+
+With $\hat\theta$ the MLE, $\ell(\hat\theta)$ the maximised log-likelihood and $d$ the number of estimated parameters:
+\[
+  \mathrm{AIC} = -2\ell(\hat\theta) + 2d,
+  \qquad
+  \mathrm{BIC} = -2\ell(\hat\theta) + d\log n .
+\]
+The first term (deviance) decreases with model size, and the second penalises complexity; the model with the smallest value is chosen.
+(For Gaussian linear regression, $-2\ell(\hat\theta) = \RSS/\sigma^2 + \text{const}$, and AIC is equivalent to Mallows' $C_p$.)
+
+BIC's penalty per parameter is $\log n$ instead of $2$. It is heavier when $\log n > 2$, i.e.\ $n > e^2\approx 7.4$, so for $n\ge 8$ (i.e.\ practically always) BIC selects smaller models than AIC.
+
+\subsection*{(c)}
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{0.19\textwidth}p{0.25\textwidth}p{0.25\textwidth}p{0.22\textwidth}@{}}
+  \toprule
+  & Validation set & LOOCV & $K$-fold CV \\
+  \midrule
+  Bias & Large: trains on about half the data, so it overestimates the test error & Almost unbiased: trains on $n-1$ points & Intermediate: trains on $(K-1)n/K$ points \\
+  Variance & High: depends strongly on the single random split & High: the $n$ training sets are almost identical, so the $n$ errors are highly positively correlated & Lower: the folds overlap less, so the average has lower variance \\
+  Cost & 1 fit & $n$ fits (1 fit for least squares via $h_i$) & $K$ fits \\
+  \bottomrule
+\end{tabular}
+\end{center}
+The validation set approach also wastes data, since the held-out part is never used for fitting.
+$K = 5$ or $10$ is a good compromise between bias and variance and is the usual choice in practice.
+
+\end{document}
