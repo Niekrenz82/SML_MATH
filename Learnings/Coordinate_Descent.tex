@@ -1,0 +1,170 @@
+% !TEX program = pdflatex
+% !TEX TS-program = pdflatex
+\documentclass[10pt,a4paper]{article}
+
+% ---------------------------------------------------------------------------
+% Encoding, language and typography
+% ---------------------------------------------------------------------------
+\usepackage[T1]{fontenc}        % proper 8-bit font encoding
+\usepackage{lmodern}            % scalable Latin Modern fonts
+\usepackage[english]{babel}     % language rules (hyphenation, also used by spell checkers)
+\usepackage{csquotes}           % correct quotation marks: \enquote{...}
+\usepackage{microtype}          % better justification and spacing
+\usepackage{setspace}           % line spacing control
+\setstretch{1.0}
+
+% ---------------------------------------------------------------------------
+% Page layout and headers
+% ---------------------------------------------------------------------------
+\usepackage[a4paper,margin=1.6cm,top=1.8cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{MATH 4432 --- Learnings}
+\fancyhead[R]{Coordinate Descent}
+\fancyfoot[C]{\thepage\ of \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+
+% ---------------------------------------------------------------------------
+% Mathematics
+% ---------------------------------------------------------------------------
+\usepackage{amsmath}            % core math environments
+\usepackage{amssymb}            % extra symbols (\mathbb, \nexists, ...)
+\usepackage{amsfonts}
+\usepackage{mathtools}          % fixes and extensions to amsmath
+\usepackage{bm}                 % bold math symbols: \bm{\beta}
+\usepackage{dsfont}             % indicator function \mathds{1}
+
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\Bias}{Bias}
+\DeclareMathOperator{\argmin}{arg\,min}
+\DeclareMathOperator{\argmax}{arg\,max}
+\DeclareMathOperator{\sign}{sign}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\bX}{\bm{X}}
+\newcommand{\by}{\bm{y}}
+\newcommand{\bbeta}{\bm{\beta}}
+\newcommand{\bhbeta}{\hat{\bm{\beta}}}
+
+% ---------------------------------------------------------------------------
+% Figures, tables, lists
+% ---------------------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{booktabs}           % professional tables
+\usepackage{enumitem}           % customizable lists
+\setlist{nosep,leftmargin=*}
+
+% True/False answer labels
+\newcommand{\True}{\textbf{TRUE}}
+\newcommand{\False}{\textbf{FALSE}}
+
+% Compact section headings for one-pagers
+\usepackage{titlesec}
+\titlespacing*{\subsection}{0pt}{0.9ex}{0.4ex}
+
+% ---------------------------------------------------------------------------
+% Hyperlinks and cross-references (load last)
+% ---------------------------------------------------------------------------
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\hypersetup{
+  pdftitle={Coordinate Descent},
+  pdfsubject={MATH 4432 Statistical Machine Learning}
+}
+
+% ===========================================================================
+\begin{document}
+
+\begin{center}
+  {\Large\bfseries Coordinate Descent}\\[0.2em]
+  {\normalsize MATH 4432 Statistical Machine Learning --- one-page learning}
+\end{center}
+
+\subsection*{1. The idea}
+Minimize $f(w_1,\dots,w_p)$ by optimizing \emph{one coordinate at a time} while all the others are held fixed:
+\[
+  w_j \leftarrow \argmin_{w_j} f(w_1,\dots,w_{j-1},\,w_j,\,w_{j+1},\dots,w_p),
+  \qquad j = 1,2,\dots,p,1,2,\dots
+\]
+Each update is a 1-D problem, which usually has a \textbf{closed form}. One pass over all $j$ is a \emph{sweep}; repeat sweeps until the
+change in $w$ (or in $f$) is below a tolerance. Every update can only lower $f$, so the objective is monotonically non-increasing.
+
+\textbf{When does it converge to the global minimum?} If $f(w) = g(w) + \sum_j h_j(w_j)$ with $g$ convex and differentiable and each
+$h_j$ convex (possibly non-smooth). The non-smooth part must be \emph{separable}: lasso ($\lambda\sum_j\abs{w_j}$), ridge, and box or
+sign constraints ($w_j\ge 0$) are all fine. A non-separable non-smooth term such as $\abs{w_1-w_2}$ (fused lasso) can make coordinate
+descent get stuck at a non-optimal point.
+
+\subsection*{2. The recipe for penalized least squares}
+Objective: $\displaystyle \frac{1}{2n}\sum_{i=1}^n\Bigl(y_i-\sum_{k=1}^p z_{ik}w_k\Bigr)^2 + \sum_{k=1}^p P(w_k)$.
+\begin{enumerate}[label=\textbf{Step \arabic*.}]
+  \item \textbf{Partial residual} (everything except $j$): $\;r_i^{(j)} = y_i - \sum_{k\ne j} z_{ik}w_k$.
+  \item \textbf{1-D problem:} $\;\frac{1}{2n}\sum_i\bigl(r_i^{(j)}-z_{ij}w_j\bigr)^2 + P(w_j)
+        = \frac{a_j}{2}w_j^2 - b_j w_j + P(w_j) + \text{const}$, where
+        $a_j = \tfrac{1}{n}\sum_i z_{ij}^2$ and $b_j = \tfrac{1}{n}\sum_i z_{ij}\,r_i^{(j)}$.
+  \item \textbf{Solve the 1-D problem} (set the derivative to zero, or use the subgradient, then apply any constraint):
+\end{enumerate}
+
+\begin{center}
+\begingroup
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+Penalty / constraint $P(w_j)$ & Update $w_j \leftarrow$ & Name \\
+\midrule
+none                             & $b_j / a_j$                                  & least squares (one coordinate) \\
+$\lambda w_j^2$                  & $b_j / (a_j + 2\lambda)$                     & ridge \\
+$\lambda\abs{w_j}$               & $S(b_j,\lambda)/a_j$, \; $S(b,\lambda)=\sign(b)\,(\abs{b}-\lambda)_+$ & lasso (soft-thresholding) \\
+$\lambda w_j$, \; $w_j\ge 0$     & $\max\bigl(0,\,(b_j-\lambda)/a_j\bigr)$      & non-negative (garrote-type) \\
+\bottomrule
+\end{tabular}
+\endgroup
+\end{center}
+
+\textbf{Constraint trick:} the 1-D objective is a convex parabola, so the constrained minimizer is the unconstrained one
+\emph{projected onto the feasible set}, e.g.\ clipped at $0$ for $w_j\ge 0$.
+\textbf{Efficiency trick:} keep the full residual $r = y - Zw$ and update it after each step,
+$r \leftarrow r - z_j\,(w_j^{\text{new}} - w_j^{\text{old}})$, so that $b_j = \frac{1}{n}z_j^\top r + a_j w_j^{\text{old}}$ costs $O(n)$.
+
+\subsection*{3. Worked example (smooth, by hand)}
+$f(w_1,w_2) = w_1^2 + w_1w_2 + w_2^2 - 3w_1$. The true minimizer (from $\nabla f = 0$) is $(2,-1)$.
+Coordinate updates: $\partial f/\partial w_1=0 \Rightarrow w_1 = (3-w_2)/2$ and $\partial f/\partial w_2=0 \Rightarrow w_2 = -w_1/2$.
+Starting from $(0,0)$:
+\begin{center}
+\begingroup
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}l c c c c@{}}
+\toprule
+Sweep           & 0   & 1       & 2         & 3 \\
+\midrule
+$w_1$           & $0$ & $1.5$   & $1.875$   & $1.96875$ \\
+$w_2$           & $0$ & $-0.75$ & $-0.9375$ & $-0.984375$ \\
+error in $w_2$  & $1$ & $0.25$  & $0.0625$  & $0.015625$ \\
+\bottomrule
+\end{tabular}
+\endgroup
+\end{center}
+The error shrinks by a factor of $1/4$ per sweep. Stronger correlation between coordinates (a larger cross term) means slower convergence.
+
+\subsection*{4. Worked example (lasso, one coordinate)}
+Standardized $x_j$ ($a_j = 1$) with $b_j = \frac1n x_j^\top r^{(j)} = 0.8$. With $\lambda = 0.5$:
+$w_j = S(0.8, 0.5) = 0.3$. With $\lambda = 1$: $\abs{b_j}\le\lambda$, so $w_j = 0$, and the variable is \emph{exactly} dropped.
+This is why the smallest $\lambda$ that makes every $\hat\beta_j = 0$ is $\lambda_{\max} = \max_j \frac1n\abs{x_j^\top y}$
+(start at $w=0$, so $r=y$).
+
+\subsection*{5. Exam pattern and tips}
+\begin{itemize}
+  \item Exam form: $\frac{1}{2n}\sum_i\bigl(y_i-\sum_j x_{ij}w_j\beta_j\bigr)^2 + \lambda\sum_j w_j$, $w_j\ge 0$, with $\beta_j$ known.
+        Set $z_{ij} = x_{ij}\beta_j$ and you are in the last row of the table.
+  \item Always \textbf{write the algorithm}: initialize, loop over $j$, compute the partial residual, apply the closed-form update, and stop on convergence.
+  \item In practice (\texttt{glmnet}): standardize the columns, solve along a decreasing $\lambda$ path with \emph{warm starts}, and loop only over the \emph{active set} of non-zero coefficients.
+\end{itemize}
+
+\end{document}

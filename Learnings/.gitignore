@@ -1,0 +1,51 @@
+# Keep the .tex sources and the final PDFs; ignore everything generated in between.
+
+# LaTeX build artifacts (pdflatex / latexmk / LaTeX Workshop)
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fdb_latexmk
+*.fls
+*.synctex
+*.synctex.gz
+*.synctex(busy)
+*.synctex.gz(busy)
+*.dvi
+*.xdv
+*.fmt
+*.nav
+*.snm
+*.vrb
+
+# Bibliography (bibtex / biber)
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*-blx.bib
+
+# HTML exports (make4ht / htlatex / tex4ht / pandoc / LaTeX Workshop preview)
+*.html
+*.htm
+*.css
+*.4ct
+*.4tc
+*.idv
+*.lg
+*.tmp
+*.xref
+*.svg
+*.png
+!figures/**/*.png
+!figures/**/*.svg
+
+# Editor backups and OS files
+*.bak
+*.sav
+*~
+.DS_Store
+Thumbs.db
+desktop.ini

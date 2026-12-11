@@ -1,0 +1,372 @@
+% !TEX program = pdflatex
+% !TEX TS-program = pdflatex
+\documentclass[10pt,a4paper]{article}
+
+% ---------------------------------------------------------------------------
+% Encoding, language and typography
+% ---------------------------------------------------------------------------
+\usepackage[T1]{fontenc}        % proper 8-bit font encoding
+\usepackage{lmodern}            % scalable Latin Modern fonts
+\usepackage[english]{babel}     % language rules (hyphenation, also used by spell checkers)
+\usepackage{csquotes}           % correct quotation marks: \enquote{...}
+\usepackage{microtype}          % better justification and spacing
+\usepackage{setspace}           % line spacing control
+\setstretch{1.0}
+
+% ---------------------------------------------------------------------------
+% Page layout and headers
+% ---------------------------------------------------------------------------
+\usepackage[a4paper,margin=1.5cm,top=1.7cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{MATH 4432 --- Learnings}
+\fancyhead[R]{Degrees of Freedom}
+\fancyfoot[C]{\thepage\ of \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+
+% ---------------------------------------------------------------------------
+% Mathematics
+% ---------------------------------------------------------------------------
+\usepackage{amsmath}            % core math environments
+\usepackage{amssymb}            % extra symbols (\mathbb, \nexists, ...)
+\usepackage{amsfonts}
+\usepackage{mathtools}          % fixes and extensions to amsmath
+\usepackage{bm}                 % bold math symbols: \bm{\beta}
+\usepackage{dsfont}             % indicator function \mathds{1}
+
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\sign}{sign}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\bX}{\bm{X}}
+\newcommand{\tX}{\tilde{\bm{X}}}
+\newcommand{\by}{\bm{y}}
+\newcommand{\bH}{\bm{H}}
+\newcommand{\tH}{\tilde{\bm{H}}}
+\newcommand{\bI}{\bm{I}}
+\newcommand{\bV}{\bm{V}}
+\newcommand{\bLam}{\bm{\Lambda}}
+\newcommand{\one}{\bm{1}}
+\newcommand{\bbeta}{\bm{\beta}}
+\newcommand{\bhbeta}{\hat{\bm{\beta}}}
+
+% ---------------------------------------------------------------------------
+% Figures, tables, lists
+% ---------------------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{booktabs}           % professional tables
+\usepackage{enumitem}           % customizable lists
+\setlist{nosep,leftmargin=*}
+
+% Compact section headings and display spacing for one-pagers
+\usepackage{titlesec}
+\titlespacing*{\subsection}{0pt}{1.4ex}{0.5ex}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.4ex}
+
+% ---------------------------------------------------------------------------
+% Hyperlinks and cross-references (load last)
+% ---------------------------------------------------------------------------
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\hypersetup{
+  pdftitle={Degrees of Freedom},
+  pdfsubject={MATH 4432 Statistical Machine Learning}
+}
+
+% ===========================================================================
+\begin{document}
+
+\begin{center}
+  {\Large\bfseries Degrees of Freedom of Ridge Regression: Full Derivation}\\[0.1em]
+  {\large\bfseries (with an appendix on the lasso)}\\[0.2em]
+  {\normalsize MATH 4432 Statistical Machine Learning --- learning sheet (Final Dec 2025, Q7)}
+\end{center}
+
+\noindent\textbf{Question.} For $\displaystyle\min_{\beta_0,\bbeta}\ \frac{1}{2n}\sum_{i=1}^n\bigl(y_i - \beta_0 - \bm x_i^\top\bbeta\bigr)^2 + \lambda\sum_{j=1}^p\beta_j^2$,
+what is the degree of freedom for a given $\lambda$? \quad
+\textbf{Road map:} definition $\to$ df $=\tr(\bH)$ $\to$ solve ridge to find $\bH$ $\to$ compute the trace.
+
+\subsection*{Step 0. The definition and what it means}
+Model: $y_i = f(\bm x_i) + \epsilon_i$, where $f(\bm x_i)$ is fixed and the $\epsilon_i$ are independent with variance $\sigma^2$. For any method with fitted values $\hat y_i$:
+\[
+  \mathrm{df} = \frac{1}{\sigma^2}\sum_{i=1}^n \Cov(\hat y_i, y_i).
+\]
+It measures how much each fitted value \emph{follows the noise in its own data point}. Constant fit: $\Cov = 0$, df $=0$.
+Interpolation ($\hat y_i = y_i$): $\Cov = \sigma^2$, df $= n$. Least squares with $p+1$ parameters: df $= p+1$ (checked in Step 1).
+We need this definition because ridge shrinks its coefficients, so ``count the parameters'' no longer works.
+
+\subsection*{Step 1. If the fit is linear in $\by$, df is the trace of the hat matrix}
+Suppose $\hat\by = \bH\by$ for a matrix $\bH$ that \textbf{does not depend on $\by$}. Row $i$ says $\hat y_i = \sum_{k=1}^n H_{ik}\,y_k$. Then
+\[
+  \Cov(\hat y_i, y_i) = \Cov\Bigl(\sum_{k} H_{ik}y_k,\; y_i\Bigr)
+  = \sum_{k} H_{ik}\,\Cov(y_k, y_i)
+  = H_{ii}\,\sigma^2 ,
+\]
+because covariance is linear, the $H_{ik}$ are constants, and $\Cov(y_k,y_i) = \Cov(\epsilon_k,\epsilon_i)$ is $\sigma^2$ if $k=i$ and $0$ otherwise. Summing over $i$:
+\[
+  \mathrm{df} = \frac{1}{\sigma^2}\sum_i H_{ii}\sigma^2 = \sum_i H_{ii} = \tr(\bH).
+\]
+\emph{Check (least squares):} $\bH = \bX(\bX^\top\bX)^{-1}\bX^\top$; with the cyclic rule $\tr(\bm{AB}) = \tr(\bm{BA})$,
+$\tr(\bH) = \tr\bigl((\bX^\top\bX)^{-1}\bX^\top\bX\bigr) = \tr(\bI_{p+1}) = p+1$. \checkmark
+
+
+\subsection*{Step 2. Get rid of the intercept}
+\textbf{Why we can treat $\beta_0$ separately.} $\beta_0$ appears only in the squared-error part, not in the penalty. Minimising over $(\beta_0,\bbeta)$ together
+is the same as first finding the best $\beta_0$ for each fixed $\bbeta$, and then minimising over $\bbeta$.
+
+\textbf{(a) Best $\beta_0$ for fixed $\bbeta$.} Differentiate with respect to $\beta_0$ (the chain rule gives a factor $2\cdot(-1)$):
+\[
+  \frac{\partial}{\partial\beta_0}\,\frac{1}{2n}\sum_{i=1}^n\bigl(y_i - \beta_0 - \bm x_i^\top\bbeta\bigr)^2
+  = -\frac1n\sum_{i=1}^n\bigl(y_i - \beta_0 - \bm x_i^\top\bbeta\bigr) = 0
+  \;\Longleftrightarrow\;
+  \sum_i y_i - n\beta_0 - \Bigl(\sum_i\bm x_i\Bigr)^{\!\top}\bbeta = 0
+  \;\Longleftrightarrow\;
+  \hat\beta_0 = \bar y - \bar{\bm x}^\top\bbeta .
+\]
+So whatever slopes we choose, the best intercept makes the fitted plane pass through the point of means $(\bar{\bm x}, \bar y)$.
+
+\textbf{(b) Plug it back in.} Each residual becomes
+\[
+  y_i - \hat\beta_0 - \bm x_i^\top\bbeta = y_i - \bar y + \bar{\bm x}^\top\bbeta - \bm x_i^\top\bbeta
+  = \underbrace{(y_i - \bar y)}_{\tilde y_i} - \underbrace{(\bm x_i - \bar{\bm x})}_{\tilde{\bm x}_i}{}^{\!\top}\bbeta .
+\]
+Let $\tilde\by = \by - \bar y\one$ and let $\tX = \bX - \one\bar{\bm x}^\top$ be the centred matrix (row $i$ is $\tilde{\bm x}_i^\top$). The problem is now
+\[
+  \min_{\bbeta}\; f(\bbeta),\qquad f(\bbeta) = \frac{1}{2n}\norm{\tilde\by - \tX\bbeta}^2 + \lambda\norm{\bbeta}^2 ,
+\]
+i.e.\ ridge \emph{without an intercept} on centred data. One fact we will use twice: the columns of $\tX$ sum to zero, so
+$\tX^\top\one = \sum_i(\bm x_i - \bar{\bm x}) = \bm 0$.
+
+\subsection*{Step 3. Solve ridge and write the fit as $\hat\by = \bH\by$}
+\textbf{(a) Expand the objective.} Since $\norm{\bm v}^2 = \bm v^\top\bm v$ and $\tilde\by^\top\tX\bbeta = \bbeta^\top\tX^\top\tilde\by$ (a number equals its transpose),
+\[
+  f(\bbeta) = \frac{1}{2n}\Bigl(\tilde\by^\top\tilde\by - 2\,\bbeta^\top\tX^\top\tilde\by + \bbeta^\top\tX^\top\tX\bbeta\Bigr) + \lambda\,\bbeta^\top\bbeta .
+\]
+\textbf{(b) Differentiate.} Use the two rules $\nabla_{\bbeta}(\bbeta^\top\bm b) = \bm b$ and $\nabla_{\bbeta}(\bbeta^\top\bm A\bbeta) = 2\bm A\bbeta$ for symmetric $\bm A$
+(here $\bm A = \tX^\top\tX$ and $\bm A = \bI$):
+\[
+  \nabla f(\bbeta) = \frac{1}{2n}\Bigl(-2\tX^\top\tilde\by + 2\tX^\top\tX\bbeta\Bigr) + 2\lambda\bbeta
+  = \frac1n\bigl(\tX^\top\tX\bbeta - \tX^\top\tilde\by\bigr) + 2\lambda\bbeta .
+\]
+\textbf{(c) Set it to zero and solve.} Multiply by $n$ and collect the terms with $\bbeta$. Write $c = 2n\lambda$:
+\[
+  \tX^\top\tX\bbeta + 2n\lambda\,\bbeta = \tX^\top\tilde\by
+  \;\Longleftrightarrow\;
+  (\tX^\top\tX + c\,\bI)\,\bbeta = \tX^\top\tilde\by
+  \;\Longrightarrow\;
+  \bhbeta = (\tX^\top\tX + c\,\bI)^{-1}\tX^\top\tilde\by .
+\]
+The $2n\lambda$ (instead of the textbook $\lambda$) comes from the $\frac{1}{2n}$ in front of the RSS and the $2$ from differentiating $\beta_j^2$.
+
+\textbf{(d) The inverse exists and this is the minimum.} For any $\bm v\neq\bm 0$:
+$\bm v^\top(\tX^\top\tX + c\bI)\bm v = \norm{\tX\bm v}^2 + c\norm{\bm v}^2 > 0$ when $\lambda > 0$. So $\tX^\top\tX + c\bI$ is positive definite, hence
+invertible, \emph{even if $p > n$} (where least squares fails). It is also $n$ times the Hessian $\nabla^2 f$, so $f$ is strictly convex and $\bhbeta$ is the
+unique global minimiser.
+
+\textbf{(e) Replace $\tilde\by$ by $\by$.} The df definition uses $\Cov(\hat y_i, y_i)$, so we need the fit as a matrix times $\by$ itself. Using $\tX^\top\one = \bm 0$:
+\[
+  \tX^\top\tilde\by = \tX^\top(\by - \bar y\one) = \tX^\top\by - \bar y\,\tX^\top\one = \tX^\top\by
+  \quad\Longrightarrow\quad
+  \bhbeta = (\tX^\top\tX + c\,\bI)^{-1}\tX^\top\by .
+\]
+\textbf{(f) Fitted values.} $\hat y_i = \hat\beta_0 + \bm x_i^\top\bhbeta = \bar y - \bar{\bm x}^\top\bhbeta + \bm x_i^\top\bhbeta = \bar y + \tilde{\bm x}_i^\top\bhbeta$,
+so $\hat\by = \bar y\one + \tX\bhbeta$. Write both pieces as a matrix times $\by$. Since $\one^\top\by = \sum_i y_i$, we have
+$\bar y\one = \frac1n\one(\one^\top\by) = \frac1n\one\one^\top\by$. Hence
+\[
+  \hat\by = \underbrace{\tfrac1n\one\one^\top}_{\text{intercept part}}\by \;+\; \underbrace{\tX(\tX^\top\tX + c\,\bI)^{-1}\tX^\top}_{\tH}\,\by ,
+  \qquad
+  \bH = \tfrac1n\one\one^\top + \tH .
+\]
+\textbf{(g) The intercept counts as exactly 1.} $\bH$ depends on $\bX$ and $\lambda$ but not on $\by$, so Step 1 applies and, since the trace is linear,
+$\mathrm{df} = \tr(\tfrac1n\one\one^\top) + \tr(\tH)$. The matrix $\frac1n\one\one^\top$ has every entry $\frac1n$, so its diagonal sums to $n\cdot\frac1n = 1$.
+(Directly from the definition: $\Cov(\bar y, y_i) = \sigma^2/n$, summed over $n$ points and divided by $\sigma^2$ gives $1$.)
+The intercept is never shrunk, so it always counts as one full parameter; only the slopes get fractional credit.
+
+\subsection*{Step 4. Compute $\tr(\tH)$}
+\textbf{(a) Cyclic trick.} $\tH$ is $n\times n$, which is awkward. Apply $\tr(\bm{AB}) = \tr(\bm{BA})$ with $\bm A = \tX$ and $\bm B = (\tX^\top\tX + c\bI)^{-1}\tX^\top$:
+\[
+  \tr(\tH) = \tr\Bigl(\tX\,\bigl[(\tX^\top\tX + c\bI)^{-1}\tX^\top\bigr]\Bigr) = \tr\Bigl((\tX^\top\tX + c\bI)^{-1}\,\tX^\top\tX\Bigr),
+\]
+which is the trace of a small $p\times p$ matrix. Everything now depends only on $\tX^\top\tX$.
+
+\textbf{(b) Diagonalise $\tX^\top\tX$.} It is symmetric, so it has an eigendecomposition
+\[
+  \tX^\top\tX = \bV\bLam\bV^\top,\qquad \bV^\top\bV = \bV\bV^\top = \bI,\qquad \bLam = \diag(d_1^2,\dots,d_p^2),
+\]
+where the eigenvalues $d_j^2\ge 0$ are the squared singular values of $\tX$. (Think of $\bV$ as a rotation to the principal directions.)
+
+\textbf{(c) Adding $c\bI$ only shifts the eigenvalues.} Because $\bI = \bV\bV^\top$,
+\[
+  \tX^\top\tX + c\bI = \bV\bLam\bV^\top + c\,\bV\bV^\top = \bV(\bLam + c\bI)\bV^\top
+  \quad\Longrightarrow\quad
+  (\tX^\top\tX + c\bI)^{-1} = \bV(\bLam + c\bI)^{-1}\bV^\top .
+\]
+(Check: $\bV(\bLam + c\bI)\bV^\top\cdot\bV(\bLam + c\bI)^{-1}\bV^\top = \bV\bV^\top = \bI$.) Inverting a diagonal matrix just inverts each entry, giving $\frac{1}{d_j^2 + c}$.
+
+\textbf{(d) Multiply the two pieces.} Diagonal matrices multiply entry by entry:
+\[
+  (\tX^\top\tX + c\bI)^{-1}\,\tX^\top\tX
+  = \bV(\bLam + c\bI)^{-1}\underbrace{\bV^\top\bV}_{=\,\bI}\bLam\bV^\top
+  = \bV\,\underbrace{\diag\Bigl(\frac{d_1^2}{d_1^2 + c},\dots,\frac{d_p^2}{d_p^2 + c}\Bigr)}_{\bm D}\,\bV^\top .
+\]
+
+\textbf{(e) Take the trace.} Cyclic trick once more: $\tr(\bV\bm D\bV^\top) = \tr(\bm D\bV^\top\bV) = \tr(\bm D)$, the sum of its diagonal entries.
+Putting Steps 3 and 4 together:
+\[
+  \boxed{\;\mathrm{df}(\lambda) = 1 + \sum_{j=1}^p \frac{d_j^2}{d_j^2 + 2n\lambda}\;}
+  \qquad\text{($1$ = intercept, $d_j^2$ = eigenvalues of $\tX^\top\tX$).}
+\]
+Drop the $1$ if only $\beta_1,\dots,\beta_p$ are counted. In the textbook scaling $\norm{\by - \bX\bbeta}^2 + \lambda\norm{\bbeta}^2$, the same steps give $\frac{d_j^2}{d_j^2 + \lambda}$.
+
+\subsection*{Step 5. Check it and read it}
+\begin{itemize}
+  \item $\lambda = 0$: every fraction is $1$, so df $= p+1$, least squares. $\;\lambda\to\infty$: every fraction $\to 0$, so df $\to 1$, the fit is just $\bar y$.
+        In between, df decreases smoothly and is usually \emph{not an integer}.
+  \item Each principal direction counts as a \emph{fraction} $\frac{d_j^2}{d_j^2+c}\in[0,1)$ of a parameter. This is exactly how much ridge shrinks
+        the fit along that direction. Directions where the predictors vary little (small $d_j$) are shrunk the most.
+  \item \textbf{Why we care:} on average the training error underestimates the test error by $\frac{2\sigma^2}{n}\,\mathrm{df}$ (in-sample error).
+        This is the $2d\hat\sigma^2$ penalty in $C_p$/AIC, with $d$ replaced by df.
+\end{itemize}
+
+\subsection*{Step 6. A tiny example you can check by hand}
+Take $n = 3$, $p = 1$, $\bm x = (-1, 0, 1)^\top$ (already centred, so $\tilde{\bm x} = \bm x$) and choose $\lambda$ so that $c = 2n\lambda = 2$.
+With one predictor, $\tX^\top\tX = \sum_i x_i^2 = 2$ is just a number, so no eigenvalues are needed:
+\[
+  \tH = \frac{\bm x\bm x^\top}{2 + 2} = \frac14\begin{pmatrix} 1 & 0 & -1\\ 0 & 0 & 0\\ -1 & 0 & 1\end{pmatrix},
+  \qquad
+  \bH = \frac13\begin{pmatrix} 1&1&1\\1&1&1\\1&1&1\end{pmatrix} + \tH .
+\]
+The diagonal of $\bH$ is $\frac13 + \frac14,\ \frac13,\ \frac13 + \frac14$, so df $= 1 + \frac12 = 1.5$. The formula agrees: $1 + \frac{2}{2+2} = 1.5$.
+Without the penalty ($c = 0$) we get $1 + \frac22 = 2$, i.e.\ two parameters (intercept and slope): the penalty ``removes'' half of the slope.
+The middle point ($x = 0$) has no influence on the slope, so its diagonal entry only gets the $\frac13$ from the mean.
+
+\subsection*{The exam answer in six lines}
+\begin{enumerate}[label=\arabic*.]
+  \item df $= \frac{1}{\sigma^2}\sum_i\Cov(\hat y_i, y_i)$. If $\hat\by = \bH\by$ with $\bH$ fixed, then $\Cov(\hat y_i, y_i) = \sigma^2 H_{ii}$, so df $= \tr(\bH)$.
+  \item $\hat\beta_0 = \bar y - \bar{\bm x}^\top\bhbeta$: work with the centred $\tX$; the intercept contributes $\tr(\frac1n\one\one^\top) = 1$.
+  \item Gradient $= 0$ gives $\bhbeta = (\tX^\top\tX + 2n\lambda\bI)^{-1}\tX^\top\by$, so $\bH = \frac1n\one\one^\top + \tX(\tX^\top\tX + 2n\lambda\bI)^{-1}\tX^\top$.
+  \item Cyclic trace: $\tr\bigl(\tX(\tX^\top\tX + 2n\lambda\bI)^{-1}\tX^\top\bigr) = \tr\bigl((\tX^\top\tX + 2n\lambda\bI)^{-1}\tX^\top\tX\bigr)$.
+  \item With $\tX^\top\tX = \bV\bLam\bV^\top$ this equals $\sum_j \frac{d_j^2}{d_j^2 + 2n\lambda}$.
+  \item df$(\lambda) = 1 + \sum_j \frac{d_j^2}{d_j^2 + 2n\lambda}$: $p+1$ at $\lambda = 0$, decreasing to $1$ as $\lambda\to\infty$.
+\end{enumerate}
+
+
+% ===========================================================================
+\clearpage
+\section*{Appendix: Degrees of freedom of the lasso}
+\addcontentsline{toc}{section}{Appendix: Degrees of freedom of the lasso}
+Same setting, with the penalty $\lambda\sum_j\abs{\beta_j}$ instead of $\lambda\sum_j\beta_j^2$:
+\[
+  \min_{\beta_0,\bbeta}\ \frac{1}{2n}\sum_{i=1}^n\bigl(y_i - \beta_0 - \bm x_i^\top\bbeta\bigr)^2 + \lambda\sum_{j=1}^p\abs{\beta_j} .
+\]
+\textbf{Answer:} $\mathrm{df}(\lambda) = 1 + \E\bigl[\abs{\mathcal A}\bigr]$, where $\mathcal A = \{j : \hat\beta_j \neq 0\}$ is the active set. In words: the expected
+number of non-zero coefficients, plus $1$ for the intercept. (Assumes Gaussian errors and that the active columns of $\tX$ are linearly independent.)
+The extra difficulty compared with ridge: the lasso fit is \textbf{not} $\bH\by$ for a fixed $\bH$, because \emph{which} variables are selected depends on $\by$.
+So Step 1 does not apply, and we need a more general tool.
+
+\subsection*{A.1 The intercept: exactly as before}
+$\beta_0$ is not in the penalty, so Step 2 goes through word for word: $\hat\beta_0 = \bar y - \bar{\bm x}^\top\bhbeta$, the problem becomes a lasso
+without intercept on $(\tX, \tilde\by)$, and $\hat\by = \tfrac1n\one\one^\top\by + \tX\bhbeta$. The intercept again contributes $1$.
+
+\subsection*{A.2 Solving the lasso: the optimality (KKT) conditions}
+$\abs{\beta_j}$ has no derivative at $0$, so we use the \textbf{subgradient}: $\partial\abs{\beta} = \{\sign(\beta)\}$ if $\beta\neq 0$ and $[-1,1]$ if $\beta = 0$.
+The objective is convex, so $\bhbeta$ is a minimiser if and only if $\bm 0$ lies in the subgradient. The gradient of the RSS part is the same as in
+Step 3(b) without the ridge term, so for each $j$ (multiplying by $n$, and with $\tilde{\bm x}_j$ the $j$-th column of $\tX$):
+\[
+  \tilde{\bm x}_j^\top(\by - \tX\bhbeta) = n\lambda\, s_j,
+  \qquad
+  s_j \begin{cases} = \sign(\hat\beta_j) & \text{if } \hat\beta_j \neq 0 \quad(j\in\mathcal A),\\ \in[-1,1] & \text{if } \hat\beta_j = 0 \quad(j\notin\mathcal A).\end{cases}
+\]
+(As in Step 3(e), $\tX^\top\tilde\by = \tX^\top\by$.) Read it as: an active variable has correlation with the residual of \emph{exactly} $\pm n\lambda$; an inactive one
+has correlation of at most $n\lambda$ in absolute value. That is why variables are dropped exactly.
+
+\textbf{Solve on the active set.} Let $\tX_{\mathcal A}$ be the columns in $\mathcal A$ and $\bm s_{\mathcal A}$ their signs. Only those columns enter
+$\tX\bhbeta = \tX_{\mathcal A}\bhbeta_{\mathcal A}$, so stacking the active equations gives
+\[
+  \tX_{\mathcal A}^\top(\by - \tX_{\mathcal A}\bhbeta_{\mathcal A}) = n\lambda\,\bm s_{\mathcal A}
+  \;\Longrightarrow\;
+  \bhbeta_{\mathcal A} = (\tX_{\mathcal A}^\top\tX_{\mathcal A})^{-1}\bigl(\tX_{\mathcal A}^\top\by - n\lambda\,\bm s_{\mathcal A}\bigr),
+  \qquad \bhbeta_{\mathcal A^c} = \bm 0 .
+\]
+This is least squares on the selected variables, moved towards $0$ by the constant $n\lambda(\tX_{\mathcal A}^\top\tX_{\mathcal A})^{-1}\bm s_{\mathcal A}$.
+It is not a closed form in general, because $\mathcal A$ and $\bm s_{\mathcal A}$ are unknown until the problem is solved (in practice: coordinate descent).
+The fitted values are
+\[
+  \hat\by = \tfrac1n\one\one^\top\by + \underbrace{\tX_{\mathcal A}(\tX_{\mathcal A}^\top\tX_{\mathcal A})^{-1}\tX_{\mathcal A}^\top}_{\bm P_{\mathcal A}}\by
+  \;-\; n\lambda\,\tX_{\mathcal A}(\tX_{\mathcal A}^\top\tX_{\mathcal A})^{-1}\bm s_{\mathcal A} ,
+\]
+where $\bm P_{\mathcal A}$ is the projection (hat matrix of least squares) onto the selected columns.
+
+\subsection*{A.3 The tool: Stein's lemma (df without a hat matrix)}
+\textbf{Lemma.} If $Y\sim\mathcal N(\mu,\sigma^2)$ and $g$ is continuous and (almost everywhere) differentiable, then $\Cov\bigl(g(Y), Y\bigr) = \sigma^2\,\E[g'(Y)]$.\\
+\emph{Proof.} The normal density $\varphi$ satisfies $\varphi'(y) = -\frac{y-\mu}{\sigma^2}\varphi(y)$. Integrating by parts (boundary terms vanish):
+\[
+  \Cov\bigl(g(Y),Y\bigr) = \E\bigl[(Y-\mu)g(Y)\bigr] = \int (y-\mu)\varphi(y)g(y)\,dy = -\sigma^2\!\int \varphi'(y)g(y)\,dy = \sigma^2\!\int\varphi(y)g'(y)\,dy .
+\]
+Apply it to the $i$-th fitted value as a function of $y_i$ (the other $y_k$ held fixed, they are independent) and sum over $i$:
+\[
+  \mathrm{df} = \frac{1}{\sigma^2}\sum_i\Cov(\hat y_i, y_i) = \E\Bigl[\sum_{i=1}^n \frac{\partial\hat y_i}{\partial y_i}\Bigr] .
+\]
+\emph{Check:} for a linear smoother $\hat\by = \bH\by$, $\partial\hat y_i/\partial y_i = H_{ii}$ and we get $\tr(\bH)$ again. So this generalises Step 1.
+
+\subsection*{A.4 Apply it to the lasso}
+For almost every $\by$, a small change in $\by$ does not change the active set $\mathcal A$ or the signs $\bm s_{\mathcal A}$: the KKT inequalities
+are strict, and they stay strict under a small perturbation. (The $\by$ where a variable is just entering or leaving form a set of probability zero.)
+Locally, $\mathcal A$ and $\bm s_{\mathcal A}$ are therefore constants, and the formula in A.2 is \emph{affine} in $\by$: a matrix times $\by$ minus a constant vector.
+The constant has derivative $0$, so
+\[
+  \sum_i\frac{\partial\hat y_i}{\partial y_i} = \tr\bigl(\tfrac1n\one\one^\top\bigr) + \tr(\bm P_{\mathcal A})
+  = 1 + \tr\bigl((\tX_{\mathcal A}^\top\tX_{\mathcal A})^{-1}\tX_{\mathcal A}^\top\tX_{\mathcal A}\bigr) = 1 + \tr(\bI_{\abs{\mathcal A}}) = 1 + \abs{\mathcal A} .
+\]
+The lasso fit is also continuous in $\by$ (it moves smoothly as variables enter or leave), so Stein's lemma applies, and taking expectations:
+\[
+  \boxed{\;\mathrm{df}_{\text{lasso}}(\lambda) = 1 + \E\bigl[\abs{\mathcal A}\bigr]\;}
+  \qquad\text{so } 1 + \abs{\mathcal A} \text{ (the number of non-zero coefficients plus one) is an unbiased estimate of df.}
+\]
+
+\subsection*{A.5 A case you can see completely: orthonormal predictors}
+Suppose $\tX^\top\tX = \bI$ (orthogonal columns with $\norm{\tilde{\bm x}_j} = 1$) and let $z_j = \tilde{\bm x}_j^\top\by$. Expanding the RSS as in Step 3(a),
+$\frac{1}{2n}\norm{\tilde\by - \tX\bbeta}^2 = \frac{1}{2n}\bigl(\tilde\by^\top\tilde\by - 2\sum_j\beta_j z_j + \sum_j\beta_j^2\bigr)$, so the problem
+\textbf{splits into $p$ one-dimensional problems}. Multiplying by $2n$: minimise $\beta_j^2 - 2z_j\beta_j + 2n\lambda\abs{\beta_j}$.
+\begin{itemize}
+  \item $\beta_j > 0$: derivative $2\beta_j - 2z_j + 2n\lambda = 0 \Rightarrow \beta_j = z_j - n\lambda$, valid only if $z_j > n\lambda$.
+  \item $\beta_j < 0$: $\beta_j = z_j + n\lambda$, valid only if $z_j < -n\lambda$.
+  \item $\beta_j = 0$: optimal iff $0 \in -2z_j + 2n\lambda[-1,1]$, i.e.\ $\abs{z_j}\le n\lambda$.
+\end{itemize}
+Together this is \textbf{soft-thresholding}: $\hat\beta_j = \sign(z_j)\bigl(\abs{z_j} - n\lambda\bigr)_+$. Its derivative is $\frac{\partial\hat\beta_j}{\partial z_j} = 1$ if
+$\abs{z_j} > n\lambda$ and $0$ otherwise. Since $\hat\by - \bar y\one = \sum_j\tilde{\bm x}_j\hat\beta_j$ and $z_j = \tilde{\bm x}_j^\top\by$, the chain rule gives
+$\sum_i\partial\hat y_i/\partial y_i = 1 + \sum_j \mathds 1\{\abs{z_j} > n\lambda\}\,\tilde{\bm x}_j^\top\tilde{\bm x}_j = 1 + \abs{\mathcal A}$, which matches A.4.
+
+\textbf{Compare with ridge} in the same orthonormal case (all $d_j^2 = 1$), $\hat\beta_j = z_j/(1 + 2n\lambda)$:
+\begin{center}
+\begingroup
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+Method & $\hat\beta_j$ & $\partial\hat\beta_j/\partial z_j$ & df (excluding intercept) \\
+\midrule
+least squares & $z_j$                                   & $1$                                          & $p$ \\
+ridge         & $z_j/(1 + 2n\lambda)$                   & $1/(1 + 2n\lambda)$                          & $p/(1 + 2n\lambda)$ \\
+lasso         & $\sign(z_j)(\abs{z_j} - n\lambda)_+$    & $\mathds 1\{\abs{z_j} > n\lambda\}$          & $\E\abs{\mathcal A}$ \\
+\bottomrule
+\end{tabular}
+\endgroup
+\end{center}
+Ridge gives every variable a fraction of a parameter. The lasso gives each \emph{selected} variable a full parameter and each dropped variable none.
+
+\textbf{Why a selected variable counts fully even though it is shrunk.} Two opposite effects are at work. Searching for which variables to include
+\emph{uses} the data and would add df (that is why best subset with $k$ variables has df $> k$; its hard-thresholding fit jumps, so it is not continuous).
+Shrinking by the constant $n\lambda$ \emph{removes} df. For the lasso these two effects cancel in expectation, leaving exactly $\E\abs{\mathcal A}$.
+
+\end{document}
